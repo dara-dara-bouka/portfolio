@@ -1,0 +1,140 @@
+---
+interface Props {
+	theme?: 'home' | 'about' | 'works';
+}
+
+const { theme = 'home' } = Astro.props;
+
+const palettes = {
+	home: {
+		c1: [0.06, 0.14, 0.28], // 深いミッドナイトブルー
+		c2: [0.12, 0.42, 0.65], // シアンブルー
+		c3: [0.22, 0.18, 0.48], // インディゴ
+	},
+	about: {
+		c1: [0.06, 0.18, 0.16], // ディープティール
+		c2: [0.10, 0.48, 0.42], // エメラルド
+		c3: [0.14, 0.26, 0.38], // スレートブルー
+	},
+	works: {
+		c1: [0.16, 0.08, 0.24], // ディープパープル
+		c2: [0.46, 0.18, 0.56], // バイオレット
+		c3: [0.16, 0.28, 0.52], // ロイヤルブルー
+	},
+};
+
+const current = palettes[theme] ?? palettes.home;
+---
+
+<canvas
+	id="aurora-canvas"
+	data-c1={JSON.stringify(current.c1)}
+	data-c2={JSON.stringify(current.c2)}
+	data-c3={JSON.stringify(current.c3)}
+></canvas>
+
+<style>
+	#aurora-canvas {
+		position: fixed;
+		inset: 0;
+		width: 100vw;
+		height: 100vh;
+		z-index: -1;
+		pointer-events: none;
+		display: block;
+	}
+</style>
+
+<script>
+	const canvas = document.getElementById('aurora-canvas') as HTMLCanvasElement | null;
+	if (canvas) {
+		const gl = canvas.getContext('webgl');
+		const c1 = JSON.parse(canvas.dataset.c1 || '[0.06,0.14,0.28]');
+		const c2 = JSON.parse(canvas.dataset.c2 || '[0.12,0.42,0.65]');
+		const c3 = JSON.parse(canvas.dataset.c3 || '[0.22,0.18,0.48]');
+
+		if (gl) {
+			const vsSource = `
+				attribute vec2 position;
+				void main() {
+					gl_Position = vec4(position, 0.0, 1.0);
+				}
+			`;
+
+			const fsSource = `
+				precision mediump float;
+				uniform float u_time;
+				uniform vec2 u_res;
+				uniform vec3 u_c1;
+				uniform vec3 u_c2;
+				uniform vec3 u_c3;
+
+				void main() {
+					vec2 uv = gl_FragCoord.xy / u_res.xy;
+					float t = u_time * 0.25;
+
+					float wave1 = sin(uv.x * 3.0 + t + sin(uv.y * 2.5 - t * 0.8));
+					float wave2 = cos(uv.y * 3.2 - t * 1.1 + cos(uv.x * 2.2 + t * 0.6));
+					float blend1 = smoothstep(-1.0, 1.0, wave1);
+					float blend2 = smoothstep(-1.0, 1.0, wave2);
+
+					vec3 col = mix(u_c1, u_c2, blend1 * 0.7);
+					col = mix(col, u_c3, blend2 * 0.6);
+
+					// 周辺を少し落として中央の可読性を確保
+					float vignette = 1.0 - length(uv - 0.5) * 0.55;
+					gl_FragColor = vec4(col * vignette, 1.0);
+				}
+			`;
+
+			const compile = (type: number, src: string) => {
+				const s = gl.createShader(type)!;
+				gl.shaderSource(s, src);
+				gl.compileShader(s);
+				return s;
+			};
+
+			const prog = gl.createProgram()!;
+			gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+			gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+			gl.linkProgram(prog);
+			gl.useProgram(prog);
+
+			const buf = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+			gl.bufferData(
+				gl.ARRAY_BUFFER,
+				new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+				gl.STATIC_DRAW
+			);
+
+			const pos = gl.getAttribLocation(prog, 'position');
+			gl.enableVertexAttribArray(pos);
+			gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+
+			const uTime = gl.getUniformLocation(prog, 'u_time');
+			const uRes = gl.getUniformLocation(prog, 'u_res');
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_c1'), c1);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_c2'), c2);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_c3'), c3);
+
+			const resize = () => {
+				const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+				canvas.width = window.innerWidth * dpr;
+				canvas.height = window.innerHeight * dpr;
+				gl.viewport(0, 0, canvas.width, canvas.height);
+				gl.uniform2f(uRes, canvas.width, canvas.height);
+			};
+			window.addEventListener('resize', resize);
+			resize();
+
+			const start = performance.now();
+			const render = (now: number) => {
+				gl.uniform1f(uTime, (now - start) * 0.001);
+				gl.drawArrays(gl.TRIANGLES, 0, 6);
+				requestAnimationFrame(render);
+			};
+			requestAnimationFrame(render);
+		}
+	}
+</script>
