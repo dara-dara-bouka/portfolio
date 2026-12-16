@@ -1,6 +1,6 @@
 ---
 interface Props {
-	theme?: 'home' | 'about' | 'works' | 'lab' | 'favorite';
+	theme?: 'home' | 'about' | 'works' | 'lab' | 'novel' | 'lost-archive';
 }
 
 const { theme = 'home' } = Astro.props;
@@ -22,9 +22,13 @@ const darkPalettes = {
 		main: [0.05, 0.82, 0.88],
 		sub: [0.88, 0.92, 0.16],
 	},
-	favorite: {
-		main: [0.96, 0.46, 0.18],
-		sub: [0.24, 0.44, 0.94],
+	novel: {
+		main: [0.86, 0.24, 0.46], // 深いクリムゾン・ローズ
+		sub: [0.22, 0.30, 0.78],  // 夜のインディゴブルー
+	},
+	'lost-archive': {
+		main: [0.86, 0.64, 0.18], // 古びた記憶のアンバーゴールド
+		sub: [0.16, 0.54, 0.62],  // 静かなティールグリーン
 	},
 };
 
@@ -45,9 +49,13 @@ const lightPalettes = {
 		main: [0.08, 0.72, 0.82],
 		sub: [0.84, 0.86, 0.18],
 	},
-	favorite: {
-		main: [0.94, 0.52, 0.22],
-		sub: [0.26, 0.50, 0.92],
+	novel: {
+		main: [0.90, 0.36, 0.54],
+		sub: [0.34, 0.44, 0.86],
+	},
+	'lost-archive': {
+		main: [0.88, 0.68, 0.24],
+		sub: [0.22, 0.62, 0.68],
 	},
 };
 ---
@@ -323,7 +331,6 @@ const lightPalettes = {
 				const localSec = (now - start) * 0.001;
 				const elapsed = baseOffset + localSec;
 
-				// 初期フレームで0から急激に立ち上がらないようわずかにオフセットして滑らかに補間
 				const rawBlend = sameTheme ? 1.0 : Math.min((localSec + 0.18) / transitionDuration, 1.0);
 				const smoothBlend = rawBlend * rawBlend * (3.0 - 2.0 * rawBlend);
 

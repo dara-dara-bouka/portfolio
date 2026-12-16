@@ -1,0 +1,336 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+interface ArchivePiece {
+	id: string;
+	title: string;
+	year: string;
+	medium: string;
+	image: string;
+	note: string;
+}
+
+// public/images/lost-archive/ に画像を追加して配列を増やせます
+const pieces: ArchivePiece[] = [
+	{
+		id: '01',
+		title: 'Archive #01 — 習作・静物',
+		year: 'High School Art Club',
+		medium: 'Oil / Canvas',
+		image: '/images/lost-archive/work-01.jpg',
+		note: '高校時代の美術部で制作した初期の習作。光と影の境界を手探りで追っていた頃の一枚。',
+	},
+	{
+		id: '02',
+		title: 'Archive #02 — 風景の断片',
+		year: 'High School Art Club',
+		medium: 'Acrylic / Board',
+		image: '/images/lost-archive/work-02.jpg',
+		note: '色彩の重なりと空気感をテーマに描いた作品。今のシェーダー表現の色の感覚にもつながっている記憶。',
+	},
+	{
+		id: '03',
+		title: 'Archive #03 — 構成デッサン',
+		year: 'High School Art Club',
+		medium: 'Pencil / Kent Paper',
+		image: '/images/lost-archive/work-03.jpg',
+		note: '質感と立体感の観察記録。手を動かして形を捉える時間のアーカイブ。',
+	},
+];
+---
+
+<Layout title="Lost Archive | だらぶっかのホームページ" theme="lost-archive">
+	<section class="archive-header">
+		<p class="eyebrow">HIGH SCHOOL ART CLUB ARCHIVE</p>
+		<h1>Lost Archive</h1>
+		<p class="intro">
+			高校時代に所属していた美術部で制作した作品の記録です。横にスクロールして並べた作品を眺めたり、クリックして拡大表示したりできます。
+		</p>
+	</section>
+
+	<section class="strip-section" aria-label="作品横スクロールギャラリー">
+		<div class="strip-toolbar">
+			<span class="hint">← 横にスクロールできます →</span>
+			<span class="count">{pieces.length} Works</span>
+		</div>
+
+		<div class="archive-strip" id="archive-strip">
+			{pieces.map((piece) => (
+				<article class="piece-card">
+					<button
+						type="button"
+						class="piece-trigger"
+						data-title={piece.title}
+						data-year={piece.year}
+						data-medium={piece.medium}
+						data-image={piece.image}
+						data-note={piece.note}
+					>
+						<div class="frame">
+							<img
+								src={piece.image}
+								alt={piece.title}
+								loading="lazy"
+								onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+							/>
+							<div class="img-placeholder" style="display: none;">
+								<span>{piece.id}</span>
+								<small>{piece.image}</small>
+							</div>
+						</div>
+						<div class="meta">
+							<span class="piece-sub">{piece.year} / {piece.medium}</span>
+							<h2>{piece.title}</h2>
+							<p>{piece.note}</p>
+						</div>
+					</button>
+				</article>
+			))}
+		</div>
+	</section>
+
+	<!-- 拡大プレビュー用モーダル -->
+	<dialog id="lightbox" class="lightbox">
+		<div class="lightbox-inner">
+			<button type="button" id="lightbox-close" class="close-btn" aria-label="閉じる">✕ Close</button>
+			<div class="lightbox-media">
+				<img id="lightbox-img" src="" alt="" />
+			</div>
+			<div class="lightbox-caption">
+				<p id="lightbox-meta" class="lb-meta"></p>
+				<h2 id="lightbox-title" class="lb-title"></h2>
+				<p id="lightbox-note" class="lb-note"></p>
+			</div>
+		</div>
+	</dialog>
+</Layout>
+
+<style>
+	.archive-header {
+		margin-bottom: 1.5rem;
+	}
+
+	.eyebrow {
+		margin: 0 0 0.35rem;
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		color: var(--accent-lost);
+	}
+
+	h1 {
+		margin: 0 0 0.5rem;
+		font-size: 1.85rem;
+		line-height: 1.25;
+		color: var(--text-main);
+	}
+
+	.intro {
+		margin: 0;
+		color: var(--text-muted);
+	}
+
+	.strip-toolbar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 0.75rem;
+		font-size: 0.82rem;
+		color: var(--text-muted);
+	}
+
+	.archive-strip {
+		display: flex;
+		gap: 1.25rem;
+		overflow-x: auto;
+		padding: 0.4rem 0.2rem 1.2rem;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: thin;
+	}
+
+	.piece-card {
+		flex: 0 0 min(320px, 82vw);
+		scroll-snap-align: start;
+	}
+
+	.piece-trigger {
+		appearance: none;
+		width: 100%;
+		text-align: left;
+		background-color: var(--card-bg);
+		border: 1px solid var(--card-border);
+		border-radius: 12px;
+		padding: 0.9rem;
+		color: var(--text-main);
+		font-family: inherit;
+		cursor: pointer;
+		transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+	}
+
+	.piece-trigger:hover {
+		transform: translateY(-3px);
+		border-color: var(--accent-lost);
+		background-color: var(--card-hover-bg);
+	}
+
+	.frame {
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		border-radius: 8px;
+		overflow: hidden;
+		background: rgba(128, 128, 128, 0.14);
+		margin-bottom: 0.85rem;
+	}
+
+	.frame img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.img-placeholder {
+		width: 100%;
+		height: 100%;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.3rem;
+		color: var(--text-muted);
+		font-weight: 700;
+	}
+
+	.img-placeholder small {
+		font-size: 0.72rem;
+		opacity: 0.8;
+	}
+
+	.piece-sub {
+		display: block;
+		font-size: 0.76rem;
+		font-weight: 700;
+		color: var(--accent-lost);
+		margin-bottom: 0.2rem;
+	}
+
+	.meta h2 {
+		margin: 0 0 0.35rem;
+		font-size: 1.05rem;
+		color: var(--text-main);
+	}
+
+	.meta p {
+		margin: 0;
+		font-size: 0.86rem;
+		line-height: 1.65;
+		color: var(--text-muted);
+	}
+
+	.lightbox {
+		border: 1px solid var(--card-border);
+		border-radius: 14px;
+		padding: 0;
+		max-width: min(760px, 92vw);
+		background-color: var(--bg-fallback);
+		color: var(--text-main);
+	}
+
+	.lightbox::backdrop {
+		background: rgba(0, 0, 0, 0.72);
+		backdrop-filter: blur(6px);
+	}
+
+	.lightbox-inner {
+		padding: 1.25rem;
+	}
+
+	.close-btn {
+		appearance: none;
+		background: transparent;
+		border: 1px solid var(--card-border);
+		border-radius: 999px;
+		color: var(--text-main);
+		padding: 0.3rem 0.8rem;
+		font-family: inherit;
+		font-size: 0.82rem;
+		font-weight: 700;
+		cursor: pointer;
+		margin-bottom: 0.85rem;
+	}
+
+	.lightbox-media img {
+		width: 100%;
+		max-height: 62vh;
+		object-fit: contain;
+		border-radius: 8px;
+		display: block;
+		margin: 0 auto 1rem;
+	}
+
+	.lb-meta {
+		margin: 0 0 0.2rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--accent-lost);
+	}
+
+	.lb-title {
+		margin: 0 0 0.4rem;
+		font-size: 1.2rem;
+	}
+
+	.lb-note {
+		margin: 0;
+		font-size: 0.92rem;
+		color: var(--text-muted);
+	}
+</style>
+
+<script>
+	const strip = document.getElementById('archive-strip');
+	// 縦ホイールでも横スクロールしやすいように変換
+	strip?.addEventListener(
+		'wheel',
+		(e) => {
+			if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+				strip.scrollLeft += e.deltaY;
+				e.preventDefault();
+			}
+		},
+		{ passive: false }
+	);
+
+	const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+	const closeBtn = document.getElementById('lightbox-close');
+	const lbImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+	const lbMeta = document.getElementById('lightbox-meta');
+	const lbTitle = document.getElementById('lightbox-title');
+	const lbNote = document.getElementById('lightbox-note');
+
+	document.querySelectorAll<HTMLButtonElement>('.piece-trigger').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const src = btn.dataset.image || '';
+			const title = btn.dataset.title || '';
+			const year = btn.dataset.year || '';
+			const medium = btn.dataset.medium || '';
+			const note = btn.dataset.note || '';
+
+			if (lbImg) {
+				lbImg.src = src;
+				lbImg.alt = title;
+			}
+			if (lbMeta) lbMeta.textContent = `${year} / ${medium}`;
+			if (lbTitle) lbTitle.textContent = title;
+			if (lbNote) lbNote.textContent = note;
+
+			dialog?.showModal();
+		});
+	});
+
+	closeBtn?.addEventListener('click', () => dialog?.close());
+	dialog?.addEventListener('click', (e) => {
+		if (e.target === dialog) {
+			dialog.close();
+		}
+	});
+</script>

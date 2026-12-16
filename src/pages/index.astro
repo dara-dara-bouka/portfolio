@@ -27,13 +27,19 @@ import Layout from '../layouts/Layout.astro';
 		<a href="/lab" class="card card-lab">
 			<span class="card-label">Lab →</span>
 			<h2>実験・インタラクション</h2>
-			<p>シェーダーの波やひっぱり挙動などをその場で触って試せる実験スペースです。</p>
+			<p>シェーダーの波や動きなどをその場で触って試せる実験スペースです。</p>
 		</a>
 
-		<a href="/favorite" class="card card-favorite">
-			<span class="card-label">Favorite →</span>
-			<h2>好きなもの棚</h2>
-			<p>よく聴く音楽や惹かれるビジュアル・物語など、感覚に残っているものを集めた棚です。</p>
+		<a href="/novel" class="card card-novel">
+			<span class="card-label">Novel →</span>
+			<h2>小説連載（Coming soon）</h2>
+			<p>オリジナル小説を連載予定のスペースです。</p>
+		</a>
+
+		<a href="/lost-archive" class="card card-lost">
+			<span class="card-label">Lost Archive →</span>
+			<h2>美術部作品アーカイブ</h2>
+			<p>高校時代の美術部で制作した作品の写真をスクロールで振り返る記録棚です。</p>
 		</a>
 	</section>
 </Layout>
@@ -65,7 +71,7 @@ import Layout from '../layouts/Layout.astro';
 
 	.nav-cards {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
 		gap: 1rem;
 	}
 
@@ -115,23 +121,31 @@ import Layout from '../layouts/Layout.astro';
 		border-color: var(--accent-lab);
 	}
 
-	.card-favorite .card-label {
-		color: var(--accent-favorite);
+	.card-novel .card-label {
+		color: var(--accent-novel);
 	}
 
-	.card-favorite:hover {
-		border-color: var(--accent-favorite);
+	.card-novel:hover {
+		border-color: var(--accent-novel);
+	}
+
+	.card-lost .card-label {
+		color: var(--accent-lost);
+	}
+
+	.card-lost:hover {
+		border-color: var(--accent-lost);
 	}
 
 	.card h2 {
-		font-size: 1.1rem;
+		font-size: 1.08rem;
 		margin: 0.3rem 0 0.4rem;
 		color: var(--text-main);
 	}
 
 	.card p {
 		margin: 0;
-		font-size: 0.9rem;
+		font-size: 0.88rem;
 		color: var(--text-muted);
 	}
 </style>
