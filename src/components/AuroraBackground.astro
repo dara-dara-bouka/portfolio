@@ -96,6 +96,11 @@ const lightPalettes = {
 		const savedElapsed = Number(sessionStorage.getItem('auroraElapsed') || '0');
 		const baseOffset = Number.isFinite(savedElapsed) ? savedElapsed : 0;
 
+		const savedPtrX = Number(sessionStorage.getItem('auroraPtrX') || '0.5');
+		const savedPtrY = Number(sessionStorage.getItem('auroraPtrY') || '0.5');
+		const initPtrX = Number.isFinite(savedPtrX) ? Math.min(1, Math.max(0, savedPtrX)) : 0.5;
+		const initPtrY = Number.isFinite(savedPtrY) ? Math.min(1, Math.max(0, savedPtrY)) : 0.5;
+
 		const getPair = (paletteMap: Record<string, { main: number[]; sub: number[] }>) => {
 			const prevP = paletteMap[prevTheme] || paletteMap.home;
 			const currP = paletteMap[currTheme] || paletteMap.home;
@@ -242,11 +247,11 @@ const lightPalettes = {
 				targetMode = e.detail?.mode === 'light' ? 1.0 : 0.0;
 			}) as EventListener);
 
-			let targetPtrX = 0.5;
-			let targetPtrY = 0.5;
-			let smoothPtrX = 0.5;
-			let smoothPtrY = 0.5;
-			let pointerActive = 0.0;
+			let targetPtrX = initPtrX;
+			let targetPtrY = initPtrY;
+			let smoothPtrX = initPtrX;
+			let smoothPtrY = initPtrY;
+			let pointerActive = 1.0;
 
 			let targetLabPullX = 0.0;
 			let targetLabPullY = 0.0;
@@ -295,11 +300,21 @@ const lightPalettes = {
 
 			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 			const start = performance.now();
-			const transitionDuration = 1.8;
+			const transitionDuration = 2.2;
 			const sameTheme = prevTheme === currTheme;
 			let rafId = 0;
 			let lastSave = 0;
 			let lastFrame = start;
+
+			const persistState = (elapsedSec: number) => {
+				try {
+					sessionStorage.setItem('auroraElapsed', elapsedSec.toFixed(2));
+					sessionStorage.setItem('auroraPtrX', smoothPtrX.toFixed(4));
+					sessionStorage.setItem('auroraPtrY', smoothPtrY.toFixed(4));
+				} catch {
+					// 無視
+				}
+			};
 
 			const render = (now: number) => {
 				const dt = Math.min((now - lastFrame) * 0.001, 0.1);
@@ -308,7 +323,8 @@ const lightPalettes = {
 				const localSec = (now - start) * 0.001;
 				const elapsed = baseOffset + localSec;
 
-				const rawBlend = sameTheme ? 1.0 : Math.min(localSec / transitionDuration, 1.0);
+				// 初期フレームで0から急激に立ち上がらないようわずかにオフセットして滑らかに補間
+				const rawBlend = sameTheme ? 1.0 : Math.min((localSec + 0.18) / transitionDuration, 1.0);
 				const smoothBlend = rawBlend * rawBlend * (3.0 - 2.0 * rawBlend);
 
 				const modeSpeed = 1.0 - Math.exp(-dt * 8.0);
@@ -334,9 +350,9 @@ const lightPalettes = {
 				gl.uniform1f(uWaveScale, smoothWaveScale);
 				gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-				if (now - lastSave > 500) {
+				if (now - lastSave > 400) {
 					lastSave = now;
-					sessionStorage.setItem('auroraElapsed', elapsed.toFixed(2));
+					persistState(elapsed);
 				}
 
 				if (!reduceMotion) {
@@ -349,7 +365,7 @@ const lightPalettes = {
 			window.addEventListener('pagehide', () => {
 				cancelAnimationFrame(rafId);
 				const currentElapsed = baseOffset + (performance.now() - start) * 0.001;
-				sessionStorage.setItem('auroraElapsed', currentElapsed.toFixed(2));
+				persistState(currentElapsed);
 			});
 		}
 	}
