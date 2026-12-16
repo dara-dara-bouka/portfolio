@@ -60,16 +60,6 @@ import Layout from '../layouts/Layout.astro';
 			</p>
 		</li>
 	</ul>
-
-	<h2>デモ動画</h2>
-	<div class="video-wrapper">
-		<iframe
-			src="https://www.youtube.com/embed/dQw4w9WgXcQ"
-			title="デモ動画"
-			allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-			allowfullscreen
-		></iframe>
-	</div>
 </Layout>
 
 <style>
@@ -86,7 +76,7 @@ import Layout from '../layouts/Layout.astro';
 	.works-list {
 		list-style: none;
 		padding: 0;
-		margin: 0 0 2.25rem;
+		margin: 0;
 		display: grid;
 		gap: 1rem;
 	}
@@ -135,17 +125,5 @@ import Layout from '../layouts/Layout.astro';
 
 	.work-card a:hover {
 		text-decoration: underline;
-	}
-
-	h2 {
-		font-size: 1.15rem;
-		margin: 0 0 0.75rem;
-	}
-
-	.video-wrapper iframe {
-		width: 100%;
-		aspect-ratio: 16 / 9;
-		border-radius: 8px;
-		border: 1px solid rgba(255, 255, 255, 0.14);
 	}
 </style>
