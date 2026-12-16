@@ -1,37 +1,53 @@
 ---
 interface Props {
-	theme?: 'home' | 'about' | 'works';
+	theme?: 'home' | 'about' | 'works' | 'lab' | 'favorite';
 }
 
 const { theme = 'home' } = Astro.props;
 
 const darkPalettes = {
 	home: {
-		main: [0.06, 0.56, 0.98], // ビビッド・シアンブルー
-		sub: [0.92, 0.28, 0.58],  // ローズ・マゼンタ
+		main: [0.06, 0.56, 0.98],
+		sub: [0.92, 0.28, 0.58],
 	},
 	about: {
-		main: [0.04, 0.76, 0.58], // ブライト・エメラルド
-		sub: [0.95, 0.54, 0.14],  // ウォーム・アンバー
+		main: [0.04, 0.76, 0.58],
+		sub: [0.95, 0.54, 0.14],
 	},
 	works: {
-		main: [0.68, 0.24, 0.96], // 鮮やかバイオレット
-		sub: [0.12, 0.78, 0.86],  // ターコイズ・シアン
+		main: [0.68, 0.24, 0.96],
+		sub: [0.12, 0.78, 0.86],
+	},
+	lab: {
+		main: [0.05, 0.82, 0.88], // 実験室シアン
+		sub: [0.88, 0.92, 0.16],  // ライムイエロー
+	},
+	favorite: {
+		main: [0.96, 0.46, 0.18], // 温かみのあるオレンジ
+		sub: [0.24, 0.44, 0.94],  // ディープコバルト
 	},
 };
 
 const lightPalettes = {
 	home: {
-		main: [0.18, 0.62, 0.98], // 濃いめのスカイブルー
-		sub: [0.95, 0.42, 0.68],  // コーラルピンク
+		main: [0.18, 0.62, 0.98],
+		sub: [0.95, 0.42, 0.68],
 	},
 	about: {
-		main: [0.10, 0.72, 0.56], // 濃いミントグリーン
-		sub: [0.96, 0.62, 0.20],  // アプリコット・オレンジ
+		main: [0.10, 0.72, 0.56],
+		sub: [0.96, 0.62, 0.20],
 	},
 	works: {
-		main: [0.62, 0.34, 0.95], // 濃いラベンダー・パープル
-		sub: [0.16, 0.74, 0.84],  // アクアブルー
+		main: [0.62, 0.34, 0.95],
+		sub: [0.16, 0.74, 0.84],
+	},
+	lab: {
+		main: [0.08, 0.72, 0.82],
+		sub: [0.84, 0.86, 0.18],
+	},
+	favorite: {
+		main: [0.94, 0.52, 0.22],
+		sub: [0.26, 0.50, 0.92],
 	},
 };
 ---
@@ -65,7 +81,7 @@ const lightPalettes = {
 		pointer-events: none;
 	}
 
-	:global(.container a, .container button, .container main, .container nav) {
+	:global(.container a, .container button, .container main, .container nav, .container input) {
 		pointer-events: auto;
 	}
 </style>
@@ -125,6 +141,7 @@ const lightPalettes = {
 				uniform float u_pointerActive;
 				uniform vec2 u_dragOffset;
 				uniform float u_dragStretch;
+				uniform float u_waveScale;
 				uniform vec3 u_dPrevMain;
 				uniform vec3 u_dPrevSub;
 				uniform vec3 u_dCurrMain;
@@ -161,13 +178,13 @@ const lightPalettes = {
 
 					vec2 centerA = vec2(0.26 * aspect + sin(t * 0.85) * 0.22, 0.65 + cos(t * 0.65) * 0.18);
 					centerA = mix(centerA, ptr, ptrPull * 0.28) + dragVec * 0.85;
-					float waveA = sin(p.x * 3.6 + t * 1.1 + cos(p.y * 3.0 - t * 0.85) + ptrPull * 2.4 + dragLen * 3.5) * 0.15;
+					float waveA = sin(p.x * (3.6 * u_waveScale) + t * 1.1 + cos(p.y * (3.0 * u_waveScale) - t * 0.85) + ptrPull * 2.4 + dragLen * 3.5) * 0.15;
 					float distA = (length(p - centerA) + waveA) / (1.0 + u_dragStretch * 0.45);
 					float weightA = smoothstep(1.25, 0.04, distA);
 
 					vec2 centerB = vec2(0.78 * aspect + cos(t * 0.75 + 1.4) * 0.24, 0.34 + sin(t * 0.9 + 0.7) * 0.20);
 					centerB = mix(centerB, ptr, ptrPull * 0.22) - dragVec * 0.35;
-					float waveB = cos(p.y * 3.4 - t * 1.0 + sin(p.x * 2.8 + t * 0.8) - ptrPull * 2.0 - dragLen * 3.0) * 0.15;
+					float waveB = cos(p.y * (3.4 * u_waveScale) - t * 1.0 + sin(p.x * (2.8 * u_waveScale) + t * 0.8) - ptrPull * 2.0 - dragLen * 3.0) * 0.15;
 					float distB = (length(p - centerB) + waveB) / (1.0 + u_dragStretch * 0.32);
 					float weightB = smoothstep(1.25, 0.04, distB);
 
@@ -217,6 +234,7 @@ const lightPalettes = {
 			const uPointerActive = gl.getUniformLocation(prog, 'u_pointerActive');
 			const uDragOffset = gl.getUniformLocation(prog, 'u_dragOffset');
 			const uDragStretch = gl.getUniformLocation(prog, 'u_dragStretch');
+			const uWaveScale = gl.getUniformLocation(prog, 'u_waveScale');
 
 			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dPrevMain'), dPair.prevMain);
 			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dPrevSub'), dPair.prevSub);
@@ -252,6 +270,18 @@ const lightPalettes = {
 			let smoothDragX = 0.0;
 			let smoothDragY = 0.0;
 			let smoothStretch = 0.0;
+			let targetWaveScale = 1.0;
+			let smoothWaveScale = 1.0;
+
+			window.addEventListener('aurora-lab-param', ((e: CustomEvent<{ waveScale?: number; pullX?: number; pullY?: number }>) => {
+				if (typeof e.detail?.waveScale === 'number') {
+					targetWaveScale = Math.max(0.4, Math.min(2.4, e.detail.waveScale));
+				}
+				if (typeof e.detail?.pullX === 'number' && typeof e.detail?.pullY === 'number') {
+					targetDragX = Math.max(-0.55, Math.min(0.55, e.detail.pullX));
+					targetDragY = Math.max(-0.55, Math.min(0.55, e.detail.pullY));
+				}
+			}) as EventListener);
 
 			const toNormCoords = (clientX: number, clientY: number) => {
 				const w = Math.max(window.innerWidth, 1);
@@ -355,6 +385,9 @@ const lightPalettes = {
 				const stretchSpeed = 1.0 - Math.exp(-dt * 8.0);
 				smoothStretch += (currentPull * 1.6 - smoothStretch) * stretchSpeed;
 
+				const waveSpeed = 1.0 - Math.exp(-dt * 8.0);
+				smoothWaveScale += (targetWaveScale - smoothWaveScale) * waveSpeed;
+
 				gl.uniform1f(uTime, elapsed);
 				gl.uniform1f(uBlend, smoothBlend);
 				gl.uniform1f(uModeMix, currentModeMix);
@@ -362,6 +395,7 @@ const lightPalettes = {
 				gl.uniform1f(uPointerActive, pointerActive);
 				gl.uniform2f(uDragOffset, smoothDragX, smoothDragY);
 				gl.uniform1f(uDragStretch, smoothStretch);
+				gl.uniform1f(uWaveScale, smoothWaveScale);
 				gl.drawArrays(gl.TRIANGLES, 0, 6);
 
 				if (now - lastSave > 500) {

@@ -12,16 +12,28 @@ import Layout from '../layouts/Layout.astro';
 	</section>
 
 	<section class="nav-cards">
-		<a href="/about" class="card">
+		<a href="/about" class="card card-about">
 			<span class="card-label">About →</span>
 			<h2>自己紹介・リンク</h2>
 			<p>普段の活動や関心のある分野、X・GitHub・Spotify・noteなどのアカウントをまとめています。</p>
 		</a>
 
-		<a href="/works" class="card">
+		<a href="/works" class="card card-works">
 			<span class="card-label">Works →</span>
 			<h2>制作物・プロジェクト</h2>
 			<p>ブラウザで動く音楽理論ツールや練習アプリ、これまで公開した制作物の一覧です。</p>
+		</a>
+
+		<a href="/lab" class="card card-lab">
+			<span class="card-label">Lab →</span>
+			<h2>実験・インタラクション</h2>
+			<p>シェーダーの波やひっぱり挙動などをその場で触って試せる実験スペースです。</p>
+		</a>
+
+		<a href="/favorite" class="card card-favorite">
+			<span class="card-label">Favorite →</span>
+			<h2>好きなもの棚</h2>
+			<p>よく聴く音楽や惹かれるビジュアル・物語など、感覚に残っているものを集めた棚です。</p>
 		</a>
 	</section>
 </Layout>
@@ -70,7 +82,6 @@ import Layout from '../layouts/Layout.astro';
 
 	.card:hover {
 		transform: translateY(-2px);
-		border-color: var(--accent);
 		background-color: var(--card-hover-bg);
 	}
 
@@ -78,6 +89,38 @@ import Layout from '../layouts/Layout.astro';
 		font-size: 0.82rem;
 		font-weight: 700;
 		color: var(--accent);
+	}
+
+	.card-about .card-label {
+		color: var(--accent-about);
+	}
+
+	.card-about:hover {
+		border-color: var(--accent-about);
+	}
+
+	.card-works .card-label {
+		color: var(--accent-works);
+	}
+
+	.card-works:hover {
+		border-color: var(--accent-works);
+	}
+
+	.card-lab .card-label {
+		color: var(--accent-lab);
+	}
+
+	.card-lab:hover {
+		border-color: var(--accent-lab);
+	}
+
+	.card-favorite .card-label {
+		color: var(--accent-favorite);
+	}
+
+	.card-favorite:hover {
+		border-color: var(--accent-favorite);
 	}
 
 	.card h2 {
