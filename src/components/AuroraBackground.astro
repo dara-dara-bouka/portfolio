@@ -5,18 +5,17 @@ interface Props {
 
 const { theme = 'home' } = Astro.props;
 
-// 各テーマの「メインカラー」と「サブカラー」
 const palettes = {
 	home: {
-		main: [0.10, 0.42, 0.78], // 鮮やかなブルー
-		sub: [0.06, 0.16, 0.34],  // 深いネイビー
+		main: [0.10, 0.42, 0.78], // ブルー
+		sub: [0.06, 0.16, 0.34],  // ディープネイビー
 	},
 	about: {
 		main: [0.08, 0.58, 0.48], // エメラルド・ティール
 		sub: [0.05, 0.22, 0.24],  // ディープグリーン
 	},
 	works: {
-		main: [0.58, 0.22, 0.76], // バイオレット・マゼンタ
+		main: [0.58, 0.22, 0.76], // バイオレット
 		sub: [0.18, 0.10, 0.34],  // ディープパープル
 	},
 };
@@ -43,7 +42,12 @@ const palettes = {
 <script>
 	const canvas = document.getElementById('aurora-canvas') as HTMLCanvasElement | null;
 	if (canvas) {
-		const gl = canvas.getContext('webgl');
+		const gl = canvas.getContext('webgl', {
+			alpha: false,
+			antialias: false,
+			powerPreference: 'high-performance',
+		});
+
 		const palettes = JSON.parse(canvas.dataset.palettes || '{}');
 		const currTheme = canvas.dataset.theme || 'home';
 
@@ -52,13 +56,16 @@ const palettes = {
 		const prevTheme = storedPrev && palettes[storedPrev] ? storedPrev : currTheme;
 		sessionStorage.setItem('auroraPrevTheme', currTheme);
 
+		// ページをまたいでアニメーション時間を引き継ぐ
+		const savedElapsed = Number(sessionStorage.getItem('auroraElapsed') || '0');
+		const baseOffset = Number.isFinite(savedElapsed) ? savedElapsed : 0;
+
 		const prevPalette = palettes[prevTheme] || palettes.home;
 		const currPalette = palettes[currTheme] || palettes.home;
 
-		// 直前ページの色と現在ページの色を「2色の主役」として用意
 		const colorA = prevPalette.main;
 		const colorB = currPalette.main;
-		const baseDark = [0.035, 0.045, 0.075];
+		const baseDark = [0.032, 0.042, 0.072];
 
 		if (gl) {
 			const vsSource = `
@@ -81,28 +88,30 @@ const palettes = {
 					float aspect = u_res.x / max(u_res.y, 1.0);
 					vec2 p = vec2(uv.x * aspect, uv.y);
 
-					float t = u_time * 0.22;
+					float t = u_time * 0.18;
 
-					// 色Aの領域（うねりながら動く光の広がり）
-					vec2 centerA = vec2(0.32 * aspect + sin(t * 0.9) * 0.22, 0.62 + cos(t * 0.7) * 0.18);
-					float rippleA = sin(p.x * 4.5 + t * 1.3 + cos(p.y * 3.8 - t)) * 0.12;
-					float distA = length(p - centerA) + rippleA;
-					float fieldA = smoothstep(0.95, 0.05, distA);
+					// 色Aの領域
+					vec2 centerA = vec2(0.30 * aspect + sin(t * 0.85) * 0.22, 0.62 + cos(t * 0.65) * 0.18);
+					float waveA = sin(p.x * 3.6 + t * 1.1 + cos(p.y * 3.0 - t * 0.9)) * 0.14;
+					float distA = length(p - centerA) + waveA;
+					float weightA = smoothstep(1.15, 0.05, distA);
 
-					// 色Bの領域（別の軌道で揺れながら共存）
-					vec2 centerB = vec2(0.72 * aspect + cos(t * 0.8 + 1.5) * 0.24, 0.35 + sin(t * 1.0 + 0.8) * 0.2);
-					float rippleB = cos(p.y * 4.2 - t * 1.2 + sin(p.x * 3.5 + t * 0.9)) * 0.12;
-					float distB = length(p - centerB) + rippleB;
-					float fieldB = smoothstep(0.95, 0.05, distB);
+					// 色Bの領域
+					vec2 centerB = vec2(0.74 * aspect + cos(t * 0.75 + 1.4) * 0.24, 0.36 + sin(t * 0.95 + 0.7) * 0.20);
+					float waveB = cos(p.y * 3.4 - t * 1.0 + sin(p.x * 2.8 + t * 0.8)) * 0.14;
+					float distB = length(p - centerB) + waveB;
+					float weightB = smoothstep(1.15, 0.05, distB);
 
-					// 2色がそれぞれの領域を持ちつつ重なり部分で混ざり合う
-					vec3 col = u_base;
-					col += u_colorA * fieldA * 0.68;
-					col += u_colorB * fieldB * 0.68;
+					// 2色の重みを正規化してなめらかに混ぜる
+					float totalW = max(weightA + weightB, 0.0001);
+					vec3 mixedTwoColors = mix(
+						u_colorA,
+						u_colorB,
+						clamp(weightB / totalW, 0.0, 1.0)
+					);
 
-					// 重なった部分（fieldA * fieldB）にわずかな中間光を加えて馴染ませる
-					float overlap = fieldA * fieldB;
-					col += mix(u_colorA, u_colorB, 0.5) * overlap * 0.22;
+					float presence = clamp(max(weightA, weightB) * 0.78, 0.0, 0.78);
+					vec3 col = mix(u_base, mixedTwoColors, presence);
 
 					gl_FragColor = vec4(col, 1.0);
 				}
@@ -140,24 +149,54 @@ const palettes = {
 			gl.uniform3fv(gl.getUniformLocation(prog, 'u_colorB'), colorB);
 			gl.uniform3fv(gl.getUniformLocation(prog, 'u_base'), baseDark);
 
+			let width = 0;
+			let height = 0;
+
 			const resize = () => {
 				const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-				canvas.width = window.innerWidth * dpr;
-				canvas.height = window.innerHeight * dpr;
-				gl.viewport(0, 0, canvas.width, canvas.height);
-				gl.uniform2f(uRes, canvas.width, canvas.height);
+				const nextW = Math.max(1, Math.floor(window.innerWidth * dpr));
+				const nextH = Math.max(1, Math.floor(window.innerHeight * dpr));
+				if (nextW !== width || nextH !== height) {
+					width = nextW;
+					height = nextH;
+					canvas.width = width;
+					canvas.height = height;
+					gl.viewport(0, 0, width, height);
+					gl.uniform2f(uRes, width, height);
+				}
 			};
-			window.addEventListener('resize', resize);
+
+			window.addEventListener('resize', resize, { passive: true });
 			resize();
 
+			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 			const start = performance.now();
+			let rafId = 0;
+			let lastSave = 0;
+
 			const render = (now: number) => {
-				const elapsed = (now - start) * 0.001;
+				const elapsed = baseOffset + (now - start) * 0.001;
 				gl.uniform1f(uTime, elapsed);
 				gl.drawArrays(gl.TRIANGLES, 0, 6);
-				requestAnimationFrame(render);
+
+				// 0.5秒おきに経過時間を保存し、次ページへ自然につなぐ
+				if (now - lastSave > 500) {
+					lastSave = now;
+					sessionStorage.setItem('auroraElapsed', elapsed.toFixed(2));
+				}
+
+				if (!reduceMotion) {
+					rafId = requestAnimationFrame(render);
+				}
 			};
-			requestAnimationFrame(render);
+
+			rafId = requestAnimationFrame(render);
+
+			window.addEventListener('pagehide', () => {
+				cancelAnimationFrame(rafId);
+				const currentElapsed = baseOffset + (performance.now() - start) * 0.001;
+				sessionStorage.setItem('auroraElapsed', currentElapsed.toFixed(2));
+			});
 		}
 	}
 </script>
