@@ -246,7 +246,6 @@ const lightPalettes = {
 				const rawBlend = sameTheme ? 1.0 : Math.min(localSec / transitionDuration, 1.0);
 				const smoothBlend = rawBlend * rawBlend * (3.0 - 2.0 * rawBlend);
 
-				// モード切り替えもなめらかに追従
 				const speed = 1.0 - Math.exp(-dt * 8.0);
 				currentModeMix += (targetMode - currentModeMix) * speed;
 
