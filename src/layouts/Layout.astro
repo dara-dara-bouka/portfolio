@@ -7,6 +7,7 @@ interface Props {
 }
 
 const { title, theme = 'home' } = Astro.props;
+const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
@@ -28,18 +29,58 @@ const { title, theme = 'home' } = Astro.props;
 		<div class="container">
 			<header>
 				<nav>
-					<a href="/">Home</a>
-					<a href="/about">About</a>
-					<a href="/works">Works</a>
+					<a href="/" class={currentPath === '/' ? 'active' : ''}>Home</a>
+					<a href="/about" class={currentPath.startsWith('/about') ? 'active' : ''}>About</a>
+					<a href="/works" class={currentPath.startsWith('/works') ? 'active' : ''}>Works</a>
 				</nav>
 			</header>
 
-			<main>
+			<main id="page-panel" class="panel-entering">
 				<slot />
 			</main>
 
 			<footer>© 2026 だらぶっか</footer>
 		</div>
+
+		<script>
+			const panel = document.getElementById('page-panel');
+
+			// 初期表示時にゆっくり現れる
+			requestAnimationFrame(() => {
+				requestAnimationFrame(() => {
+					panel?.classList.remove('panel-entering');
+				});
+			});
+
+			// ブラウザの「戻る・進む」でキャッシュから復元された場合も元に戻す
+			window.addEventListener('pageshow', () => {
+				panel?.classList.remove('panel-leaving');
+				panel?.classList.remove('panel-entering');
+			});
+
+			// 内部リンククリック時にゆっくり消えてから移動する
+			document.querySelectorAll('a[href^="/"]').forEach((link) => {
+				link.addEventListener('click', (e) => {
+					const anchor = e.currentTarget as HTMLAnchorElement;
+					const href = anchor.getAttribute('href');
+					if (!href || anchor.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+						return;
+					}
+
+					const targetUrl = new URL(href, window.location.origin);
+					if (targetUrl.pathname === window.location.pathname && targetUrl.hash === window.location.hash) {
+						return;
+					}
+
+					e.preventDefault();
+					panel?.classList.add('panel-leaving');
+
+					window.setTimeout(() => {
+						window.location.href = anchor.href;
+					}, 320);
+				});
+			});
+		</script>
 	</body>
 </html>
 
@@ -64,19 +105,21 @@ const { title, theme = 'home' } = Astro.props;
 
 	nav {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 1.5rem;
 		padding-bottom: 1rem;
 		border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 	}
 
 	nav a {
-		color: rgba(230, 237, 243, 0.78);
+		color: rgba(230, 237, 243, 0.65);
 		text-decoration: none;
 		font-weight: 700;
-		transition: color 0.2s ease;
+		transition: color 0.25s ease;
 	}
 
-	nav a:hover {
+	nav a:hover,
+	nav a.active {
 		color: #ffffff;
 	}
 
@@ -88,6 +131,21 @@ const { title, theme = 'home' } = Astro.props;
 		border-radius: 14px;
 		padding: 2rem;
 		margin-top: 1.5rem;
+		opacity: 1;
+		transform: translateY(0);
+		transition: opacity 0.45s ease, transform 0.45s ease;
+	}
+
+	main.panel-entering {
+		opacity: 0;
+		transform: translateY(10px);
+		transition: none;
+	}
+
+	main.panel-leaving {
+		opacity: 0;
+		transform: translateY(-8px);
+		transition: opacity 0.32s ease, transform 0.32s ease;
 	}
 
 	footer {
@@ -95,5 +153,25 @@ const { title, theme = 'home' } = Astro.props;
 		padding-top: 1rem;
 		font-size: 0.85rem;
 		color: rgba(230, 237, 243, 0.6);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		main,
+		main.panel-entering,
+		main.panel-leaving {
+			opacity: 1;
+			transform: none;
+			transition: none;
+		}
+	}
+
+	@media (max-width: 600px) {
+		body {
+			padding: 1.25rem 1rem;
+		}
+
+		main {
+			padding: 1.4rem;
+		}
 	}
 </style>
