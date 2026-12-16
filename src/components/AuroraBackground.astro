@@ -66,31 +66,13 @@ const lightPalettes = {
 		width: 100vw;
 		height: 100vh;
 		z-index: 0;
+		pointer-events: none;
 		display: block;
-		cursor: grab;
-		touch-action: none;
-		user-select: none;
-		-webkit-user-select: none;
-	}
-
-	#aurora-canvas.is-dragging {
-		cursor: grabbing;
-	}
-
-	:global(body.is-aurora-dragging),
-	:global(body.is-aurora-dragging *) {
-		user-select: none !important;
-		-webkit-user-select: none !important;
 	}
 
 	:global(.container) {
 		position: relative;
 		z-index: 1;
-		pointer-events: none;
-	}
-
-	:global(.container a, .container button, .container main, .container nav, .container input) {
-		pointer-events: auto;
 	}
 </style>
 
@@ -147,8 +129,7 @@ const lightPalettes = {
 				uniform vec2 u_res;
 				uniform vec2 u_pointer;
 				uniform float u_pointerActive;
-				uniform vec2 u_dragOffset;
-				uniform float u_dragStretch;
+				uniform vec2 u_labPull;
 				uniform float u_waveScale;
 				uniform vec3 u_dPrevMain;
 				uniform vec3 u_dPrevSub;
@@ -181,27 +162,25 @@ const lightPalettes = {
 					float ptrDist = length(ptr - p);
 					float ptrPull = exp(-ptrDist * 2.0) * u_pointerActive;
 
-					vec2 dragVec = vec2(u_dragOffset.x * aspect, u_dragOffset.y);
-					float dragLen = length(dragVec);
+					vec2 labVec = vec2(u_labPull.x * aspect, u_labPull.y);
 
 					vec2 centerA = vec2(0.26 * aspect + sin(t * 0.85) * 0.22, 0.65 + cos(t * 0.65) * 0.18);
-					centerA = mix(centerA, ptr, ptrPull * 0.28) + dragVec * 0.85;
-					float waveA = sin(p.x * (3.6 * u_waveScale) + t * 1.1 + cos(p.y * (3.0 * u_waveScale) - t * 0.85) + ptrPull * 2.4 + dragLen * 3.5) * 0.15;
-					float distA = (length(p - centerA) + waveA) / (1.0 + u_dragStretch * 0.45);
+					centerA = mix(centerA, ptr, ptrPull * 0.28) + labVec * 0.65;
+					float waveA = sin(p.x * (3.6 * u_waveScale) + t * 1.1 + cos(p.y * (3.0 * u_waveScale) - t * 0.85) + ptrPull * 2.4) * 0.15;
+					float distA = length(p - centerA) + waveA;
 					float weightA = smoothstep(1.25, 0.04, distA);
 
 					vec2 centerB = vec2(0.78 * aspect + cos(t * 0.75 + 1.4) * 0.24, 0.34 + sin(t * 0.9 + 0.7) * 0.20);
-					centerB = mix(centerB, ptr, ptrPull * 0.22) - dragVec * 0.35;
-					float waveB = cos(p.y * (3.4 * u_waveScale) - t * 1.0 + sin(p.x * (2.8 * u_waveScale) + t * 0.8) - ptrPull * 2.0 - dragLen * 3.0) * 0.15;
-					float distB = (length(p - centerB) + waveB) / (1.0 + u_dragStretch * 0.32);
+					centerB = mix(centerB, ptr, ptrPull * 0.22) - labVec * 0.25;
+					float waveB = cos(p.y * (3.4 * u_waveScale) - t * 1.0 + sin(p.x * (2.8 * u_waveScale) + t * 0.8) - ptrPull * 2.0) * 0.15;
+					float distB = length(p - centerB) + waveB;
 					float weightB = smoothstep(1.25, 0.04, distB);
 
 					float totalW = max(weightA + weightB, 0.0001);
 					float ratioB = smoothstep(0.12, 0.88, clamp(weightB / totalW, 0.0, 1.0));
 					vec3 mixedTwoColors = mix(colorA, colorB, ratioB);
 
-					float boost = clamp(dragLen * 0.35, 0.0, 0.18);
-					float strength = mix(0.92, 0.76, u_modeMix) + boost;
+					float strength = mix(0.92, 0.76, u_modeMix);
 					float presence = clamp(max(weightA, weightB) * strength, 0.0, 0.96);
 					vec3 col = mix(baseCol, mixedTwoColors, presence);
 
@@ -240,8 +219,7 @@ const lightPalettes = {
 			const uRes = gl.getUniformLocation(prog, 'u_res');
 			const uPointer = gl.getUniformLocation(prog, 'u_pointer');
 			const uPointerActive = gl.getUniformLocation(prog, 'u_pointerActive');
-			const uDragOffset = gl.getUniformLocation(prog, 'u_dragOffset');
-			const uDragStretch = gl.getUniformLocation(prog, 'u_dragStretch');
+			const uLabPull = gl.getUniformLocation(prog, 'u_labPull');
 			const uWaveScale = gl.getUniformLocation(prog, 'u_waveScale');
 
 			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dPrevMain'), dPair.prevMain);
@@ -270,14 +248,10 @@ const lightPalettes = {
 			let smoothPtrY = 0.5;
 			let pointerActive = 0.0;
 
-			let isDragging = false;
-			let dragStartX = 0.5;
-			let dragStartY = 0.5;
-			let targetDragX = 0.0;
-			let targetDragY = 0.0;
-			let smoothDragX = 0.0;
-			let smoothDragY = 0.0;
-			let smoothStretch = 0.0;
+			let targetLabPullX = 0.0;
+			let targetLabPullY = 0.0;
+			let smoothLabPullX = 0.0;
+			let smoothLabPullY = 0.0;
 			let targetWaveScale = 1.0;
 			let smoothWaveScale = 1.0;
 
@@ -286,68 +260,18 @@ const lightPalettes = {
 					targetWaveScale = Math.max(0.4, Math.min(2.4, e.detail.waveScale));
 				}
 				if (typeof e.detail?.pullX === 'number' && typeof e.detail?.pullY === 'number') {
-					targetDragX = Math.max(-0.55, Math.min(0.55, e.detail.pullX));
-					targetDragY = Math.max(-0.55, Math.min(0.55, e.detail.pullY));
+					targetLabPullX = Math.max(-0.55, Math.min(0.55, e.detail.pullX));
+					targetLabPullY = Math.max(-0.55, Math.min(0.55, e.detail.pullY));
 				}
 			}) as EventListener);
 
-			const toNormCoords = (clientX: number, clientY: number) => {
+			window.addEventListener('pointermove', (e) => {
 				const w = Math.max(window.innerWidth, 1);
 				const h = Math.max(window.innerHeight, 1);
-				return {
-					x: Math.min(1, Math.max(0, clientX / w)),
-					y: Math.min(1, Math.max(0, 1.0 - clientY / h)),
-				};
-			};
-
-			const clearTextSelection = () => {
-				const sel = window.getSelection();
-				if (sel && sel.rangeCount > 0) {
-					sel.removeAllRanges();
-				}
-			};
-
-			window.addEventListener('pointermove', (e) => {
-				const norm = toNormCoords(e.clientX, e.clientY);
-				targetPtrX = norm.x;
-				targetPtrY = norm.y;
+				targetPtrX = Math.min(1, Math.max(0, e.clientX / w));
+				targetPtrY = Math.min(1, Math.max(0, 1.0 - e.clientY / h));
 				pointerActive = 1.0;
-
-				if (isDragging) {
-					clearTextSelection();
-					const rawDx = norm.x - dragStartX;
-					const rawDy = norm.y - dragStartY;
-					targetDragX = Math.max(-0.55, Math.min(0.55, rawDx * 1.1));
-					targetDragY = Math.max(-0.55, Math.min(0.55, rawDy * 1.1));
-				}
 			}, { passive: true });
-
-			canvas.addEventListener('pointerdown', (e) => {
-				clearTextSelection();
-				const norm = toNormCoords(e.clientX, e.clientY);
-				targetPtrX = norm.x;
-				targetPtrY = norm.y;
-				pointerActive = 1.0;
-				isDragging = true;
-				dragStartX = norm.x;
-				dragStartY = norm.y;
-				targetDragX = 0.0;
-				targetDragY = 0.0;
-				canvas.classList.add('is-dragging');
-				document.body.classList.add('is-aurora-dragging');
-			});
-
-			const endDrag = () => {
-				if (!isDragging) return;
-				isDragging = false;
-				canvas.classList.remove('is-dragging');
-				document.body.classList.remove('is-aurora-dragging');
-				targetDragX = 0.0;
-				targetDragY = 0.0;
-			};
-
-			window.addEventListener('pointerup', endDrag);
-			window.addEventListener('pointercancel', endDrag);
 
 			let width = 0;
 			let height = 0;
@@ -394,15 +318,9 @@ const lightPalettes = {
 				smoothPtrX += (targetPtrX - smoothPtrX) * ptrSpeed;
 				smoothPtrY += (targetPtrY - smoothPtrY) * ptrSpeed;
 
-				const dragSpeed = isDragging
-					? 1.0 - Math.exp(-dt * 12.0)
-					: 1.0 - Math.exp(-dt * 5.5);
-				smoothDragX += (targetDragX - smoothDragX) * dragSpeed;
-				smoothDragY += (targetDragY - smoothDragY) * dragSpeed;
-
-				const currentPull = Math.hypot(smoothDragX, smoothDragY);
-				const stretchSpeed = 1.0 - Math.exp(-dt * 8.0);
-				smoothStretch += (currentPull * 1.6 - smoothStretch) * stretchSpeed;
+				const labPullSpeed = 1.0 - Math.exp(-dt * 7.0);
+				smoothLabPullX += (targetLabPullX - smoothLabPullX) * labPullSpeed;
+				smoothLabPullY += (targetLabPullY - smoothLabPullY) * labPullSpeed;
 
 				const waveSpeed = 1.0 - Math.exp(-dt * 8.0);
 				smoothWaveScale += (targetWaveScale - smoothWaveScale) * waveSpeed;
@@ -412,8 +330,7 @@ const lightPalettes = {
 				gl.uniform1f(uModeMix, currentModeMix);
 				gl.uniform2f(uPointer, smoothPtrX, smoothPtrY);
 				gl.uniform1f(uPointerActive, pointerActive);
-				gl.uniform2f(uDragOffset, smoothDragX, smoothDragY);
-				gl.uniform1f(uDragStretch, smoothStretch);
+				gl.uniform2f(uLabPull, smoothLabPullX, smoothLabPullY);
 				gl.uniform1f(uWaveScale, smoothWaveScale);
 				gl.drawArrays(gl.TRIANGLES, 0, 6);
 
