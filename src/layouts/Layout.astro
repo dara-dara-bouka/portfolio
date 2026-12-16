@@ -15,7 +15,7 @@ const currentPath = Astro.url.pathname;
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<link rel="icon" type="image/jpeg" href="/images/profile.jpg" />
+		<link rel="icon" type="image/png" href="/images/favicon-round.png?v=1" />
 		<title>{title}</title>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -86,7 +86,7 @@ const currentPath = Astro.url.pathname;
 				try {
 					localStorage.setItem('siteColorMode', next);
 				} catch {
-					// ストレージが使えない環境は無視
+					// 無視
 				}
 				syncModeUI(next);
 			});

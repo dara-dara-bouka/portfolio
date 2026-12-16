@@ -49,9 +49,19 @@ const lightPalettes = {
 		inset: 0;
 		width: 100vw;
 		height: 100vh;
-		z-index: -1;
-		pointer-events: none;
+		z-index: 0;
 		display: block;
+		cursor: crosshair;
+	}
+
+	:global(.container) {
+		position: relative;
+		z-index: 1;
+		pointer-events: none;
+	}
+
+	:global(.container a, .container button, .container main, .container nav) {
+		pointer-events: auto;
 	}
 </style>
 
@@ -106,6 +116,10 @@ const lightPalettes = {
 				uniform float u_blend;
 				uniform float u_modeMix;
 				uniform vec2 u_res;
+				uniform vec2 u_pointer;
+				uniform float u_pointerActive;
+				uniform vec2 u_ripplePos;
+				uniform float u_rippleAge;
 				uniform vec3 u_dPrevMain;
 				uniform vec3 u_dPrevSub;
 				uniform vec3 u_dCurrMain;
@@ -133,13 +147,20 @@ const lightPalettes = {
 					vec3 colorB = mix(dSub, lSub, u_modeMix);
 					vec3 baseCol = mix(u_darkBase, u_lightBase, u_modeMix);
 
+					vec2 ptr = vec2(u_pointer.x * aspect, u_pointer.y);
+					vec2 toPtr = ptr - p;
+					float ptrDist = length(toPtr);
+					float ptrPull = exp(-ptrDist * 2.4) * u_pointerActive;
+
 					vec2 centerA = vec2(0.32 * aspect + sin(t * 0.8) * 0.22, 0.62 + cos(t * 0.65) * 0.18);
-					float waveA = sin(p.x * 3.4 + t * 1.05 + cos(p.y * 2.9 - t * 0.85)) * 0.14;
+					centerA = mix(centerA, ptr, ptrPull * 0.28);
+					float waveA = sin(p.x * 3.4 + t * 1.05 + cos(p.y * 2.9 - t * 0.85) + ptrPull * 2.2) * 0.14;
 					float distA = length(p - centerA) + waveA;
 					float weightA = smoothstep(1.15, 0.05, distA);
 
 					vec2 centerB = vec2(0.72 * aspect + cos(t * 0.72 + 1.4) * 0.24, 0.36 + sin(t * 0.9 + 0.7) * 0.20);
-					float waveB = cos(p.y * 3.2 - t * 0.95 + sin(p.x * 2.7 + t * 0.8)) * 0.14;
+					centerB = mix(centerB, ptr, ptrPull * 0.22);
+					float waveB = cos(p.y * 3.2 - t * 0.95 + sin(p.x * 2.7 + t * 0.8) - ptrPull * 2.0) * 0.14;
 					float distB = length(p - centerB) + waveB;
 					float weightB = smoothstep(1.15, 0.05, distB);
 
@@ -153,6 +174,15 @@ const lightPalettes = {
 					float strength = mix(0.78, 0.55, u_modeMix);
 					float presence = clamp(max(weightA, weightB) * strength, 0.0, strength);
 					vec3 col = mix(baseCol, mixedTwoColors, presence);
+
+					if (u_rippleAge >= 0.0 && u_rippleAge < 1.6) {
+						vec2 ripCenter = vec2(u_ripplePos.x * aspect, u_ripplePos.y);
+						float dRip = length(p - ripCenter);
+						float radius = u_rippleAge * 0.55;
+						float ring = exp(-abs(dRip - radius) * 18.0) * (1.0 - u_rippleAge / 1.6);
+						vec3 ringColor = mix(vec3(0.85, 0.94, 1.0), mix(colorA, colorB, 0.5), 0.5);
+						col += ringColor * ring * mix(0.45, 0.28, u_modeMix);
+					}
 
 					gl_FragColor = vec4(col, 1.0);
 				}
@@ -187,6 +217,10 @@ const lightPalettes = {
 			const uBlend = gl.getUniformLocation(prog, 'u_blend');
 			const uModeMix = gl.getUniformLocation(prog, 'u_modeMix');
 			const uRes = gl.getUniformLocation(prog, 'u_res');
+			const uPointer = gl.getUniformLocation(prog, 'u_pointer');
+			const uPointerActive = gl.getUniformLocation(prog, 'u_pointerActive');
+			const uRipplePos = gl.getUniformLocation(prog, 'u_ripplePos');
+			const uRippleAge = gl.getUniformLocation(prog, 'u_rippleAge');
 
 			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dPrevMain'), dPair.prevMain);
 			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dPrevSub'), dPair.prevSub);
@@ -207,6 +241,35 @@ const lightPalettes = {
 			window.addEventListener('aurora-mode-change', ((e: CustomEvent<{ mode: 'dark' | 'light' }>) => {
 				targetMode = e.detail?.mode === 'light' ? 1.0 : 0.0;
 			}) as EventListener);
+
+			let targetPtrX = 0.5;
+			let targetPtrY = 0.5;
+			let smoothPtrX = 0.5;
+			let smoothPtrY = 0.5;
+			let pointerActive = 0.0;
+
+			let rippleX = 0.5;
+			let rippleY = 0.5;
+			let rippleStartMs = -99999;
+
+			const updatePointerFromClient = (clientX: number, clientY: number) => {
+				const w = Math.max(window.innerWidth, 1);
+				const h = Math.max(window.innerHeight, 1);
+				targetPtrX = Math.min(1, Math.max(0, clientX / w));
+				targetPtrY = Math.min(1, Math.max(0, 1.0 - clientY / h));
+				pointerActive = 1.0;
+			};
+
+			window.addEventListener('pointermove', (e) => {
+				updatePointerFromClient(e.clientX, e.clientY);
+			}, { passive: true });
+
+			canvas.addEventListener('pointerdown', (e) => {
+				updatePointerFromClient(e.clientX, e.clientY);
+				rippleX = targetPtrX;
+				rippleY = targetPtrY;
+				rippleStartMs = performance.now();
+			});
 
 			let width = 0;
 			let height = 0;
@@ -246,12 +309,22 @@ const lightPalettes = {
 				const rawBlend = sameTheme ? 1.0 : Math.min(localSec / transitionDuration, 1.0);
 				const smoothBlend = rawBlend * rawBlend * (3.0 - 2.0 * rawBlend);
 
-				const speed = 1.0 - Math.exp(-dt * 8.0);
-				currentModeMix += (targetMode - currentModeMix) * speed;
+				const modeSpeed = 1.0 - Math.exp(-dt * 8.0);
+				currentModeMix += (targetMode - currentModeMix) * modeSpeed;
+
+				const ptrSpeed = 1.0 - Math.exp(-dt * 6.0);
+				smoothPtrX += (targetPtrX - smoothPtrX) * ptrSpeed;
+				smoothPtrY += (targetPtrY - smoothPtrY) * ptrSpeed;
+
+				const rippleAge = rippleStartMs < 0 ? -1.0 : (now - rippleStartMs) * 0.001;
 
 				gl.uniform1f(uTime, elapsed);
 				gl.uniform1f(uBlend, smoothBlend);
 				gl.uniform1f(uModeMix, currentModeMix);
+				gl.uniform2f(uPointer, smoothPtrX, smoothPtrY);
+				gl.uniform1f(uPointerActive, pointerActive);
+				gl.uniform2f(uRipplePos, rippleX, rippleY);
+				gl.uniform1f(uRippleAge, rippleAge);
 				gl.drawArrays(gl.TRIANGLES, 0, 6);
 
 				if (now - lastSave > 500) {
