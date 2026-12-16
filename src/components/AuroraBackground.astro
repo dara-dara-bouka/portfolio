@@ -5,33 +5,34 @@ interface Props {
 
 const { theme = 'home' } = Astro.props;
 
+// 2色の対比と発色を強めたパレット
 const darkPalettes = {
 	home: {
-		main: [0.10, 0.42, 0.78],
-		sub: [0.06, 0.16, 0.34],
+		main: [0.06, 0.56, 0.98], // ビビッド・シアンブルー
+		sub: [0.92, 0.28, 0.58],  // ローズ・マゼンタ
 	},
 	about: {
-		main: [0.08, 0.58, 0.48],
-		sub: [0.05, 0.22, 0.24],
+		main: [0.04, 0.76, 0.58], // ブライト・エメラルド
+		sub: [0.95, 0.54, 0.14],  // ウォーム・アンバー
 	},
 	works: {
-		main: [0.58, 0.22, 0.76],
-		sub: [0.18, 0.10, 0.34],
+		main: [0.68, 0.24, 0.96], // 鮮やかバイオレット
+		sub: [0.12, 0.78, 0.86],  // ターコイズ・シアン
 	},
 };
 
 const lightPalettes = {
 	home: {
-		main: [0.45, 0.72, 0.96],
-		sub: [0.72, 0.84, 0.96],
+		main: [0.18, 0.62, 0.98], // 濃いめのスカイブルー
+		sub: [0.95, 0.42, 0.68],  // コーラルピンク
 	},
 	about: {
-		main: [0.46, 0.82, 0.74],
-		sub: [0.72, 0.90, 0.85],
+		main: [0.10, 0.72, 0.56], // 濃いミントグリーン
+		sub: [0.96, 0.62, 0.20],  // アプリコット・オレンジ
 	},
 	works: {
-		main: [0.78, 0.58, 0.94],
-		sub: [0.85, 0.78, 0.95],
+		main: [0.62, 0.34, 0.95], // 濃いラベンダー・パープル
+		sub: [0.16, 0.74, 0.84],  // アクアブルー
 	},
 };
 ---
@@ -104,8 +105,8 @@ const lightPalettes = {
 		const dPair = getPair(darkPalettes);
 		const lPair = getPair(lightPalettes);
 
-		const darkBase = [0.032, 0.042, 0.072];
-		const lightBase = [0.925, 0.950, 0.975];
+		const darkBase = [0.025, 0.032, 0.060];
+		const lightBase = [0.890, 0.920, 0.955];
 
 		if (gl) {
 			const vsSource = `
@@ -143,7 +144,7 @@ const lightPalettes = {
 					float aspect = u_res.x / max(u_res.y, 1.0);
 					vec2 p = vec2(uv.x * aspect, uv.y);
 
-					float t = u_time * 0.16;
+					float t = u_time * 0.18;
 
 					vec3 dMain = mix(u_dPrevMain, u_dCurrMain, u_blend);
 					vec3 dSub = mix(u_dPrevSub, u_dCurrSub, u_blend);
@@ -156,43 +157,43 @@ const lightPalettes = {
 
 					vec2 ptr = vec2(u_pointer.x * aspect, u_pointer.y);
 					float ptrDist = length(ptr - p);
-					float ptrPull = exp(-ptrDist * 2.2) * u_pointerActive;
+					float ptrPull = exp(-ptrDist * 2.0) * u_pointerActive;
 
 					vec2 dragVec = vec2(u_dragOffset.x * aspect, u_dragOffset.y);
 					float dragLen = length(dragVec);
 
-					// ひっぱり量に応じて光の塊が伸びて引っ張られる
-					vec2 centerA = vec2(0.32 * aspect + sin(t * 0.8) * 0.22, 0.62 + cos(t * 0.65) * 0.18);
-					centerA = mix(centerA, ptr, ptrPull * 0.22) + dragVec * 0.65;
-					float waveA = sin(p.x * 3.4 + t * 1.05 + cos(p.y * 2.9 - t * 0.85) + ptrPull * 2.0 + dragLen * 3.0) * 0.14;
-					float distA = (length(p - centerA) + waveA) / (1.0 + u_dragStretch * 0.35);
-					float weightA = smoothstep(1.15, 0.05, distA);
+					// 2つの色の中心を逆方向にも少しずらしてグラデーションをはっきり出す
+					vec2 centerA = vec2(0.26 * aspect + sin(t * 0.85) * 0.22, 0.65 + cos(t * 0.65) * 0.18);
+					centerA = mix(centerA, ptr, ptrPull * 0.28) + dragVec * 0.85;
+					float waveA = sin(p.x * 3.6 + t * 1.1 + cos(p.y * 3.0 - t * 0.85) + ptrPull * 2.4 + dragLen * 3.5) * 0.15;
+					float distA = (length(p - centerA) + waveA) / (1.0 + u_dragStretch * 0.45);
+					float weightA = smoothstep(1.25, 0.04, distA);
 
-					vec2 centerB = vec2(0.72 * aspect + cos(t * 0.72 + 1.4) * 0.24, 0.36 + sin(t * 0.9 + 0.7) * 0.20);
-					centerB = mix(centerB, ptr, ptrPull * 0.18) + dragVec * 0.45;
-					float waveB = cos(p.y * 3.2 - t * 0.95 + sin(p.x * 2.7 + t * 0.8) - ptrPull * 1.8 - dragLen * 2.5) * 0.14;
-					float distB = (length(p - centerB) + waveB) / (1.0 + u_dragStretch * 0.25);
-					float weightB = smoothstep(1.15, 0.05, distB);
+					vec2 centerB = vec2(0.78 * aspect + cos(t * 0.75 + 1.4) * 0.24, 0.34 + sin(t * 0.9 + 0.7) * 0.20);
+					centerB = mix(centerB, ptr, ptrPull * 0.22) - dragVec * 0.35;
+					float waveB = cos(p.y * 3.4 - t * 1.0 + sin(p.x * 2.8 + t * 0.8) - ptrPull * 2.0 - dragLen * 3.0) * 0.15;
+					float distB = (length(p - centerB) + waveB) / (1.0 + u_dragStretch * 0.32);
+					float weightB = smoothstep(1.25, 0.04, distB);
 
+					// 2色間のグラデーション境界をなめらかに作りつつ色を濃く保つ
 					float totalW = max(weightA + weightB, 0.0001);
-					vec3 mixedTwoColors = mix(
-						colorA,
-						colorB,
-						clamp(weightB / totalW, 0.0, 1.0)
-					);
+					float ratioB = smoothstep(0.12, 0.88, clamp(weightB / totalW, 0.0, 1.0));
+					vec3 mixedTwoColors = mix(colorA, colorB, ratioB);
 
-					float strength = mix(0.78, 0.55, u_modeMix);
-					float presence = clamp(max(weightA, weightB) * strength, 0.0, strength);
+					// ひっぱり量に応じて色の濃さ・鮮やかさを少しブースト
+					float boost = clamp(dragLen * 0.35, 0.0, 0.18);
+					float strength = mix(0.92, 0.76, u_modeMix) + boost;
+					float presence = clamp(max(weightA, weightB) * strength, 0.0, 0.96);
 					vec3 col = mix(baseCol, mixedTwoColors, presence);
 
 					// 指を離したときの反動リング
 					if (u_releaseAge >= 0.0 && u_releaseAge < 1.4) {
 						vec2 relCenter = vec2(u_releasePos.x * aspect, u_releasePos.y);
 						float dRel = length(p - relCenter);
-						float radius = u_releaseAge * 0.52;
-						float ring = exp(-abs(dRel - radius) * 18.0) * (1.0 - u_releaseAge / 1.4);
-						vec3 ringColor = mix(vec3(0.85, 0.94, 1.0), mix(colorA, colorB, 0.5), 0.5);
-						col += ringColor * ring * mix(0.42, 0.25, u_modeMix);
+						float radius = u_releaseAge * 0.55;
+						float ring = exp(-abs(dRel - radius) * 16.0) * (1.0 - u_releaseAge / 1.4);
+						vec3 ringColor = mix(colorA, colorB, 0.5) * 1.25;
+						col += ringColor * ring * mix(0.55, 0.38, u_modeMix);
 					}
 
 					gl_FragColor = vec4(col, 1.0);
@@ -292,9 +293,8 @@ const lightPalettes = {
 				if (isDragging) {
 					const rawDx = norm.x - dragStartX;
 					const rawDy = norm.y - dragStartY;
-					// ひっぱりすぎないよう最大量に制限
-					targetDragX = Math.max(-0.45, Math.min(0.45, rawDx * 0.9));
-					targetDragY = Math.max(-0.45, Math.min(0.45, rawDy * 0.9));
+					targetDragX = Math.max(-0.55, Math.min(0.55, rawDx * 1.1));
+					targetDragY = Math.max(-0.55, Math.min(0.55, rawDy * 1.1));
 				}
 			}, { passive: true });
 
@@ -382,7 +382,6 @@ const lightPalettes = {
 				smoothPtrX += (targetPtrX - smoothPtrX) * ptrSpeed;
 				smoothPtrY += (targetPtrY - smoothPtrY) * ptrSpeed;
 
-				// ひっぱり中は追従、離したときは弾性っぽく戻る
 				const dragSpeed = isDragging
 					? 1.0 - Math.exp(-dt * 12.0)
 					: 1.0 - Math.exp(-dt * 5.5);
@@ -391,7 +390,7 @@ const lightPalettes = {
 
 				const currentPull = Math.hypot(smoothDragX, smoothDragY);
 				const stretchSpeed = 1.0 - Math.exp(-dt * 8.0);
-				smoothStretch += (currentPull * 1.4 - smoothStretch) * stretchSpeed;
+				smoothStretch += (currentPull * 1.6 - smoothStretch) * stretchSpeed;
 
 				const releaseAge = releaseStartMs < 0 ? -1.0 : (now - releaseStartMs) * 0.001;
 
