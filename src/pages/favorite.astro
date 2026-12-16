@@ -3,137 +3,55 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="Favorite | だらぶっかのホームページ" theme="favorite">
-	<h1>Favorite</h1>
-	<p class="intro">
-		よく聴く音楽や惹かれる表現・作品など、自分の感覚に残っているものを集めた棚です。
-	</p>
-
-	<div class="filter-bar" role="group" aria-label="カテゴリ絞り込み">
-		<button type="button" class="filter-btn is-active" data-filter="all">All</button>
-		<button type="button" class="filter-btn" data-filter="music">Music</button>
-		<button type="button" class="filter-btn" data-filter="visual">Visual</button>
-		<button type="button" class="filter-btn" data-filter="story">Story</button>
-	</div>
-
-	<ul class="fav-list">
-		<li class="fav-card" data-category="music">
-			<span class="fav-tag">Music</span>
-			<h2>五度圏・転調の仕掛けがある楽曲</h2>
-			<p>コード進行のつながりや調性の変化を追いかけたくなる曲たち。</p>
-		</li>
-		<li class="fav-card" data-category="visual">
-			<span class="fav-tag">Visual</span>
-			<h2>ミッドセンチュリー＆シェーダー表現</h2>
-			<p>削ぎ落とされた形や、光の揺らぎ・色の重なりが心地よいビジュアル。</p>
-		</li>
-		<li class="fav-card" data-category="story">
-			<span class="fav-tag">Story</span>
-			<h2>マルチバースや余白のある物語</h2>
-			<p>設定のつながりや、行間・余韻を想像しながら味わう作品群。</p>
-		</li>
-	</ul>
+	<section class="coming-soon">
+		<p class="badge">COMING SOON</p>
+		<h1>Favorite</h1>
+		<p class="desc">
+			好きなもの・よく聴くもの・気になるものを集めるページは現在準備中です。公開までしばらくお待ちください。
+		</p>
+		<a href="/" class="back-link">← Home に戻る</a>
+	</section>
 </Layout>
 
 <style>
-	h1 {
-		margin: 0 0 0.4rem;
-		font-size: 1.6rem;
-		color: var(--text-main);
+	.coming-soon {
+		padding: 1.5rem 0;
 	}
 
-	.intro {
-		margin: 0 0 1.25rem;
-		color: var(--text-muted);
-	}
-
-	.filter-bar {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: 1.25rem;
-	}
-
-	.filter-btn {
-		appearance: none;
-		background-color: var(--card-bg);
-		color: var(--text-muted);
-		border: 1px solid var(--card-border);
-		border-radius: 999px;
-		padding: 0.35rem 0.85rem;
-		font-family: inherit;
-		font-size: 0.85rem;
-		font-weight: 700;
-		cursor: pointer;
-		transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-	}
-
-	.filter-btn:hover,
-	.filter-btn.is-active {
-		color: var(--accent-favorite);
-		border-color: var(--accent-favorite);
-		background-color: var(--card-hover-bg);
-	}
-
-	.fav-list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: 0.9rem;
-	}
-
-	.fav-card {
-		padding: 1.1rem 1.25rem;
-		border-radius: 10px;
-		background-color: var(--card-bg);
-		border: 1px solid var(--card-border);
-		transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-	}
-
-	.fav-card:hover {
-		transform: translateY(-2px);
-		border-color: var(--accent-favorite);
-		background-color: var(--card-hover-bg);
-	}
-
-	.fav-card[hidden] {
-		display: none;
-	}
-
-	.fav-tag {
+	.badge {
 		display: inline-block;
-		font-size: 0.75rem;
+		margin: 0 0 0.6rem;
+		font-size: 0.78rem;
 		font-weight: 700;
+		letter-spacing: 0.14em;
 		color: var(--accent-favorite);
-		margin-bottom: 0.25rem;
 	}
 
-	.fav-card h2 {
-		margin: 0 0 0.3rem;
-		font-size: 1.05rem;
+	h1 {
+		margin: 0 0 0.75rem;
+		font-size: 2rem;
+		line-height: 1.25;
 		color: var(--text-main);
 	}
 
-	.fav-card p {
-		margin: 0;
-		font-size: 0.9rem;
+	.desc {
+		margin: 0 0 1.5rem;
+		max-width: 520px;
 		color: var(--text-muted);
+	}
+
+	.back-link {
+		display: inline-block;
+		color: var(--text-main);
+		text-decoration: none;
+		font-weight: 700;
+		border-bottom: 1px solid var(--border-subtle);
+		padding-bottom: 0.15rem;
+		transition: color 0.2s ease, border-color 0.2s ease;
+	}
+
+	.back-link:hover {
+		color: var(--accent-favorite);
+		border-color: var(--accent-favorite);
 	}
 </style>
-
-<script>
-	const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
-	const cards = document.querySelectorAll<HTMLElement>('.fav-card');
-
-	buttons.forEach((btn) => {
-		btn.addEventListener('click', () => {
-			const filter = btn.dataset.filter || 'all';
-			buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
-
-			cards.forEach((card) => {
-				const cat = card.dataset.category || '';
-				card.hidden = filter !== 'all' && cat !== filter;
-			});
-		});
-	});
-</script>

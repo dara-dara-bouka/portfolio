@@ -19,12 +19,12 @@ const darkPalettes = {
 		sub: [0.12, 0.78, 0.86],
 	},
 	lab: {
-		main: [0.05, 0.82, 0.88], // 実験室シアン
-		sub: [0.88, 0.92, 0.16],  // ライムイエロー
+		main: [0.05, 0.82, 0.88],
+		sub: [0.88, 0.92, 0.16],
 	},
 	favorite: {
-		main: [0.96, 0.46, 0.18], // 温かみのあるオレンジ
-		sub: [0.24, 0.44, 0.94],  // ディープコバルト
+		main: [0.96, 0.46, 0.18],
+		sub: [0.24, 0.44, 0.94],
 	},
 };
 
@@ -69,10 +69,18 @@ const lightPalettes = {
 		display: block;
 		cursor: grab;
 		touch-action: none;
+		user-select: none;
+		-webkit-user-select: none;
 	}
 
 	#aurora-canvas.is-dragging {
 		cursor: grabbing;
+	}
+
+	:global(body.is-aurora-dragging),
+	:global(body.is-aurora-dragging *) {
+		user-select: none !important;
+		-webkit-user-select: none !important;
 	}
 
 	:global(.container) {
@@ -292,6 +300,13 @@ const lightPalettes = {
 				};
 			};
 
+			const clearTextSelection = () => {
+				const sel = window.getSelection();
+				if (sel && sel.rangeCount > 0) {
+					sel.removeAllRanges();
+				}
+			};
+
 			window.addEventListener('pointermove', (e) => {
 				const norm = toNormCoords(e.clientX, e.clientY);
 				targetPtrX = norm.x;
@@ -299,6 +314,7 @@ const lightPalettes = {
 				pointerActive = 1.0;
 
 				if (isDragging) {
+					clearTextSelection();
 					const rawDx = norm.x - dragStartX;
 					const rawDy = norm.y - dragStartY;
 					targetDragX = Math.max(-0.55, Math.min(0.55, rawDx * 1.1));
@@ -307,6 +323,7 @@ const lightPalettes = {
 			}, { passive: true });
 
 			canvas.addEventListener('pointerdown', (e) => {
+				clearTextSelection();
 				const norm = toNormCoords(e.clientX, e.clientY);
 				targetPtrX = norm.x;
 				targetPtrY = norm.y;
@@ -317,12 +334,14 @@ const lightPalettes = {
 				targetDragX = 0.0;
 				targetDragY = 0.0;
 				canvas.classList.add('is-dragging');
+				document.body.classList.add('is-aurora-dragging');
 			});
 
 			const endDrag = () => {
 				if (!isDragging) return;
 				isDragging = false;
 				canvas.classList.remove('is-dragging');
+				document.body.classList.remove('is-aurora-dragging');
 				targetDragX = 0.0;
 				targetDragY = 0.0;
 			};
