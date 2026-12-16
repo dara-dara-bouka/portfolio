@@ -134,38 +134,34 @@ const currentPath = Astro.url.pathname;
 <style>
 	:root[data-mode='dark'] {
 		--bg-fallback: #090d14;
-		--text-main: #e6edf3;
-		--text-muted: rgba(230, 237, 243, 0.72);
+		--text-main: #f1f5f9;
+		--text-muted: rgba(241, 245, 249, 0.78);
 		--text-active: #ffffff;
-		--accent: #79c0ff;
+		--text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+		--accent: #93c5fd;
 		--accent-about: #6ee7b7;
-		--accent-works: #d8b4fe;
+		--accent-works: #e9d5ff;
 		--accent-lab: #67e8f9;
-		--accent-favorite: #fdba74;
-		--border-subtle: rgba(255, 255, 255, 0.14);
-		--panel-bg: rgba(13, 17, 23, 0.72);
-		--panel-border: rgba(255, 255, 255, 0.14);
-		--card-bg: rgba(255, 255, 255, 0.05);
-		--card-hover-bg: rgba(255, 255, 255, 0.09);
-		--card-border: rgba(255, 255, 255, 0.12);
+		--accent-favorite: #fed7aa;
+		--border-subtle: rgba(255, 255, 255, 0.22);
+		--surface-tint: rgba(255, 255, 255, 0.06);
+		--surface-tint-hover: rgba(255, 255, 255, 0.14);
 	}
 
 	:root[data-mode='light'] {
 		--bg-fallback: #eef3f8;
-		--text-main: #0f172a;
-		--text-muted: rgba(15, 23, 42, 0.76);
-		--text-active: #020617;
+		--text-main: #090d16;
+		--text-muted: rgba(9, 13, 22, 0.78);
+		--text-active: #000000;
+		--text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65);
 		--accent: #0369a1;
 		--accent-about: #047857;
 		--accent-works: #6d28d9;
 		--accent-lab: #0e7490;
 		--accent-favorite: #c2410c;
-		--border-subtle: rgba(15, 23, 42, 0.16);
-		--panel-bg: rgba(255, 255, 255, 0.85);
-		--panel-border: rgba(15, 23, 42, 0.14);
-		--card-bg: rgba(15, 23, 42, 0.04);
-		--card-hover-bg: rgba(15, 23, 42, 0.08);
-		--card-border: rgba(15, 23, 42, 0.14);
+		--border-subtle: rgba(9, 13, 22, 0.2);
+		--surface-tint: rgba(255, 255, 255, 0.34);
+		--surface-tint-hover: rgba(255, 255, 255, 0.56);
 	}
 
 	* {
@@ -174,16 +170,17 @@ const currentPath = Astro.url.pathname;
 
 	body {
 		margin: 0;
-		padding: 2rem 1.25rem;
+		padding: 2.2rem 1.4rem;
 		font-family: "Zen Kaku Gothic New", sans-serif;
-		line-height: 1.8;
+		line-height: 1.85;
 		color: var(--text-main);
+		text-shadow: var(--text-shadow);
 		background-color: var(--bg-fallback);
 		transition: color 0.35s ease, background-color 0.35s ease;
 	}
 
 	.container {
-		max-width: 760px;
+		max-width: 780px;
 		margin: 0 auto;
 	}
 
@@ -200,7 +197,7 @@ const currentPath = Astro.url.pathname;
 	nav {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1.25rem;
+		gap: 1.35rem;
 	}
 
 	nav a {
@@ -222,6 +219,7 @@ const currentPath = Astro.url.pathname;
 		border: none;
 		padding: 0.2rem 0.25rem;
 		color: var(--text-muted);
+		text-shadow: inherit;
 		font-family: inherit;
 		font-size: 0.85rem;
 		font-weight: 700;
@@ -246,21 +244,16 @@ const currentPath = Astro.url.pathname;
 		transition: transform 0.35s ease;
 	}
 
+	/* パネル枠なしの開放レイアウト */
 	main {
-		background-color: var(--panel-bg);
-		backdrop-filter: blur(14px);
-		-webkit-backdrop-filter: blur(14px);
-		border: 1px solid var(--panel-border);
-		border-radius: 14px;
-		padding: 2rem;
-		margin-top: 1.5rem;
+		background: transparent;
+		border: none;
+		border-radius: 0;
+		padding: 2.2rem 0.2rem 0.5rem;
+		margin-top: 0;
 		opacity: 1;
 		transform: translateY(0);
-		transition:
-			opacity 0.45s ease,
-			transform 0.45s ease,
-			background-color 0.35s ease,
-			border-color 0.35s ease;
+		transition: opacity 0.45s ease, transform 0.45s ease;
 	}
 
 	main.panel-entering {
@@ -276,8 +269,9 @@ const currentPath = Astro.url.pathname;
 	}
 
 	footer {
-		margin-top: 2rem;
+		margin-top: 3rem;
 		padding-top: 1rem;
+		border-top: 1px solid var(--border-subtle);
 		font-size: 0.85rem;
 		color: var(--text-muted);
 	}
@@ -297,7 +291,7 @@ const currentPath = Astro.url.pathname;
 
 	@media (max-width: 600px) {
 		body {
-			padding: 1.25rem 1rem;
+			padding: 1.4rem 1rem;
 		}
 
 		.site-header {
@@ -309,7 +303,7 @@ const currentPath = Astro.url.pathname;
 		}
 
 		main {
-			padding: 1.4rem;
+			padding-top: 1.6rem;
 		}
 	}
 </style>
