@@ -2,7 +2,91 @@
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="だらぶっかのホームページ">
-	<h1>こんにちは、だらぶっかです</h1>
-	<p>〇〇〇〇大学の学生です。ここは私のホームページです。</p>
+<Layout title="だらぶっかのホームページ" theme="home">
+	<section class="hero">
+		<p class="eyebrow">PORTFOLIO &amp; ARCHIVE</p>
+		<h1>こんにちは、だらぶっかです</h1>
+		<p class="lead">
+			Webアプリ開発・音楽理論の可視化・ドラム演奏・創作など、興味の向くままに手を動かして作ったものをまとめています。
+		</p>
+	</section>
+
+	<section class="nav-cards">
+		<a href="/works" class="card">
+			<span class="card-label">Works →</span>
+			<h2>制作物・プロジェクト</h2>
+			<p>ブラウザで動く音楽理論ツールや練習アプリ、これまで公開した制作物の一覧です。</p>
+		</a>
+
+		<a href="/about" class="card">
+			<span class="card-label">About →</span>
+			<h2>自己紹介・リンク</h2>
+			<p>普段の活動や関心のある分野、X・GitHubなどのアカウントをまとめています。</p>
+		</a>
+	</section>
 </Layout>
+
+<style>
+	.hero {
+		margin-bottom: 2rem;
+	}
+
+	.eyebrow {
+		font-size: 0.78rem;
+		letter-spacing: 0.12em;
+		color: #79c0ff;
+		font-weight: 700;
+		margin: 0 0 0.4rem;
+	}
+
+	h1 {
+		font-size: 1.75rem;
+		margin: 0 0 0.75rem;
+		line-height: 1.35;
+	}
+
+	.lead {
+		margin: 0;
+		color: rgba(230, 237, 243, 0.85);
+	}
+
+	.nav-cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 1rem;
+	}
+
+	.card {
+		display: block;
+		padding: 1.25rem;
+		border-radius: 10px;
+		background-color: rgba(255, 255, 255, 0.04);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		color: inherit;
+		text-decoration: none;
+		transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+	}
+
+	.card:hover {
+		transform: translateY(-2px);
+		border-color: rgba(121, 192, 255, 0.55);
+		background-color: rgba(255, 255, 255, 0.07);
+	}
+
+	.card-label {
+		font-size: 0.82rem;
+		font-weight: 700;
+		color: #79c0ff;
+	}
+
+	.card h2 {
+		font-size: 1.1rem;
+		margin: 0.3rem 0 0.4rem;
+	}
+
+	.card p {
+		margin: 0;
+		font-size: 0.9rem;
+		color: rgba(230, 237, 243, 0.75);
+	}
+</style>

@@ -2,45 +2,103 @@
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="About | 〇〇のホームページ">
-	<img src="/images/profile.jpg" alt="プロフィール写真" class="profile-img" />
-	<h1>自己紹介</h1>
-	<p>〇〇〇〇大学の〇年生です。最近は〇〇にハマっています。</p>
+<Layout title="About | だらぶっかのホームページ" theme="about">
+	<div class="profile-header">
+		<img src="/images/profile.jpg" alt="プロフィール写真" class="profile-img" />
+		<div>
+			<h1>自己紹介</h1>
+			<p class="subtitle">だらぶっか / Student &amp; Creator</p>
+		</div>
+	</div>
 
+	<p>
+		理工系の大学で学びながら、Web開発や音楽・創作に取り組んでいます。頭の中にあるアイデアや音楽理論の構造を、ブラウザ上で触って体感できる形にするのが好きです。
+	</p>
+
+	<h2>関心・活動</h2>
+	<ul class="interest-list">
+		<li><strong>Web開発：</strong>HTML/CSS/JS、TypeScript、GLSLシェーダー、Rust/WebAssembly、Astro など</li>
+		<li><strong>音楽・ドラム：</strong>ドラム演奏、バンド活動、五度圏やコード進行・転調の分析</li>
+		<li><strong>その他：</strong>イラスト・グラフィック制作、文章執筆、映画鑑賞</li>
+	</ul>
+
+	<h2>Links</h2>
 	<div class="social-links">
-		<a href="https://twitter.com/dara_dara_bouka" target="_blank" rel="noopener noreferrer">
-			Twitter (X)
+		<a href="https://x.com/dara_dara_bouka" target="_blank" rel="noopener noreferrer">
+			X (@dara_dara_bouka)
+		</a>
+		<a href="https://github.com/dara-dara-bouka" target="_blank" rel="noopener noreferrer">
+			GitHub (dara-dara-bouka)
 		</a>
 	</div>
 </Layout>
 
 <style>
+	.profile-header {
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		margin-bottom: 1.25rem;
+	}
+
 	.profile-img {
-		width: 120px;
-		height: 120px;
+		width: 88px;
+		height: 88px;
 		border-radius: 50%;
 		object-fit: cover;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+		border: 2px solid rgba(255, 255, 255, 0.2);
+		flex-shrink: 0;
+	}
+
+	h1 {
+		margin: 0;
+		font-size: 1.6rem;
+	}
+
+	.subtitle {
+		margin: 0.2rem 0 0;
+		font-size: 0.9rem;
+		color: #6ee7b7;
+	}
+
+	h2 {
+		font-size: 1.15rem;
+		margin: 1.75rem 0 0.6rem;
+		padding-bottom: 0.3rem;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+	}
+
+	.interest-list {
+		padding-left: 1.25rem;
+		margin: 0;
+		color: rgba(230, 237, 243, 0.85);
+	}
+
+	.interest-list li {
+		margin-bottom: 0.4rem;
 	}
 
 	.social-links {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.75rem;
-		margin-top: 1rem;
+		margin-top: 0.8rem;
 	}
 
 	.social-links a {
-		padding: 0.4rem 1rem;
-		border: 1px solid #4a90d9;
+		padding: 0.45rem 1.1rem;
+		border: 1px solid rgba(255, 255, 255, 0.18);
 		border-radius: 999px;
-		color: #4a90d9;
+		background-color: rgba(255, 255, 255, 0.05);
+		color: #e6edf3;
 		text-decoration: none;
 		font-size: 0.9rem;
-		transition: background-color 0.2s ease, color 0.2s ease;
+		transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 	}
 
 	.social-links a:hover {
-		background-color: #4a90d9;
-		color: #fff;
+		border-color: #6ee7b7;
+		color: #6ee7b7;
+		background-color: rgba(110, 231, 183, 0.1);
 	}
 </style>

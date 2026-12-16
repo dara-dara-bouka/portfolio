@@ -7,7 +7,7 @@ const { theme = 'home' } = Astro.props;
 
 const palettes = {
 	home: {
-		c1: [0.06, 0.14, 0.28], // 深いミッドナイトブルー
+		c1: [0.06, 0.14, 0.28], // ミッドナイトブルー
 		c2: [0.12, 0.42, 0.65], // シアンブルー
 		c3: [0.22, 0.18, 0.48], // インディゴ
 	},
@@ -22,15 +22,12 @@ const palettes = {
 		c3: [0.16, 0.28, 0.52], // ロイヤルブルー
 	},
 };
-
-const current = palettes[theme] ?? palettes.home;
 ---
 
 <canvas
 	id="aurora-canvas"
-	data-c1={JSON.stringify(current.c1)}
-	data-c2={JSON.stringify(current.c2)}
-	data-c3={JSON.stringify(current.c3)}
+	data-theme={theme}
+	data-palettes={JSON.stringify(palettes)}
 ></canvas>
 
 <style>
@@ -49,9 +46,18 @@ const current = palettes[theme] ?? palettes.home;
 	const canvas = document.getElementById('aurora-canvas') as HTMLCanvasElement | null;
 	if (canvas) {
 		const gl = canvas.getContext('webgl');
-		const c1 = JSON.parse(canvas.dataset.c1 || '[0.06,0.14,0.28]');
-		const c2 = JSON.parse(canvas.dataset.c2 || '[0.12,0.42,0.65]');
-		const c3 = JSON.parse(canvas.dataset.c3 || '[0.22,0.18,0.48]');
+		const palettes = JSON.parse(canvas.dataset.palettes || '{}');
+		const currTheme = canvas.dataset.theme || 'home';
+
+		// 直前に開いていたテーマを取得（なければ現在のテーマと同じにする）
+		const storedPrev = sessionStorage.getItem('auroraPrevTheme');
+		const prevTheme = storedPrev && palettes[storedPrev] ? storedPrev : currTheme;
+
+		// 次回のページ遷移のために、今回のテーマを保存しておく
+		sessionStorage.setItem('auroraPrevTheme', currTheme);
+
+		const prevPalette = palettes[prevTheme] || palettes.home;
+		const currPalette = palettes[currTheme] || palettes.home;
 
 		if (gl) {
 			const vsSource = `
@@ -64,24 +70,36 @@ const current = palettes[theme] ?? palettes.home;
 			const fsSource = `
 				precision mediump float;
 				uniform float u_time;
+				uniform float u_morph;
 				uniform vec2 u_res;
-				uniform vec3 u_c1;
-				uniform vec3 u_c2;
-				uniform vec3 u_c3;
+				uniform vec3 u_prev1;
+				uniform vec3 u_prev2;
+				uniform vec3 u_prev3;
+				uniform vec3 u_curr1;
+				uniform vec3 u_curr2;
+				uniform vec3 u_curr3;
 
-				void main() {
-					vec2 uv = gl_FragCoord.xy / u_res.xy;
-					float t = u_time * 0.25;
-
+				vec3 calcGradient(vec2 uv, float t, vec3 c1, vec3 c2, vec3 c3) {
 					float wave1 = sin(uv.x * 3.0 + t + sin(uv.y * 2.5 - t * 0.8));
 					float wave2 = cos(uv.y * 3.2 - t * 1.1 + cos(uv.x * 2.2 + t * 0.6));
 					float blend1 = smoothstep(-1.0, 1.0, wave1);
 					float blend2 = smoothstep(-1.0, 1.0, wave2);
 
-					vec3 col = mix(u_c1, u_c2, blend1 * 0.7);
-					col = mix(col, u_c3, blend2 * 0.6);
+					vec3 col = mix(c1, c2, blend1 * 0.7);
+					col = mix(col, c3, blend2 * 0.6);
+					return col;
+				}
 
-					// 周辺を少し落として中央の可読性を確保
+				void main() {
+					vec2 uv = gl_FragCoord.xy / u_res.xy;
+					float t = u_time * 0.25;
+
+					vec3 prevCol = calcGradient(uv, t, u_prev1, u_prev2, u_prev3);
+					vec3 currCol = calcGradient(uv, t, u_curr1, u_curr2, u_curr3);
+
+					// 直前のページと現在のページのグラデーションを混ぜながら遷移
+					vec3 col = mix(prevCol, currCol, u_morph);
+
 					float vignette = 1.0 - length(uv - 0.5) * 0.55;
 					gl_FragColor = vec4(col * vignette, 1.0);
 				}
@@ -113,10 +131,15 @@ const current = palettes[theme] ?? palettes.home;
 			gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
 
 			const uTime = gl.getUniformLocation(prog, 'u_time');
+			const uMorph = gl.getUniformLocation(prog, 'u_morph');
 			const uRes = gl.getUniformLocation(prog, 'u_res');
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_c1'), c1);
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_c2'), c2);
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_c3'), c3);
+
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_prev1'), prevPalette.c1);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_prev2'), prevPalette.c2);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_prev3'), prevPalette.c3);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_curr1'), currPalette.c1);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_curr2'), currPalette.c2);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_curr3'), currPalette.c3);
 
 			const resize = () => {
 				const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -129,8 +152,18 @@ const current = palettes[theme] ?? palettes.home;
 			resize();
 
 			const start = performance.now();
+			const morphDuration = 1.6; // 1.6秒かけて直前の色から今の色へ溶け込む
+			const isSameTheme = prevTheme === currTheme;
+
 			const render = (now: number) => {
-				gl.uniform1f(uTime, (now - start) * 0.001);
+				const elapsed = (now - start) * 0.001;
+				// 同じページを開いたときは最初から現在色100%、別ページから来たときは0.0→1.0へ補間
+				const rawT = isSameTheme ? 1.0 : Math.min(elapsed / morphDuration, 1.0);
+				// イージング（なめらかな加減速）
+				const easedMorph = rawT * rawT * (3.0 - 2.0 * rawT);
+
+				gl.uniform1f(uTime, elapsed);
+				gl.uniform1f(uMorph, easedMorph);
 				gl.drawArrays(gl.TRIANGLES, 0, 6);
 				requestAnimationFrame(render);
 			};

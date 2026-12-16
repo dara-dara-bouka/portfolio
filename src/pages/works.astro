@@ -2,15 +2,62 @@
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="Works | 〇〇のホームページ">
+<Layout title="Works | だらぶっかのホームページ" theme="works">
 	<h1>制作物</h1>
+	<p class="intro">これまでに制作・公開したWebアプリケーションやサイトの一覧です。</p>
 
-	<ul>
-		<li>
-			<strong>このホームページ</strong> — Astroで作りました
+	<ul class="works-list">
+		<li class="work-card">
+			<span class="tag">GLSL / Rust / WebAssembly</span>
+			<h2>Immersive Circle of Fifths</h2>
+			<p>
+				音に反応するGLSLオーロラシェーダーとRust/Wasmオーディオ合成を組み合わせた、インタラクティブな五度圏・コード進行ビジュアライザー。
+			</p>
+			<a
+				href="https://dara-dara-bouka.github.io/immersive-circle-of-fifths/"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				サイトを開く →
+			</a>
 		</li>
-		<li>
-			<strong>〇〇</strong> — 授業で作った〇〇です
+
+		<li class="work-card">
+			<span class="tag">Web Game / Supabase</span>
+			<h2>HARMONIC ORBIT</h2>
+			<p>
+				五度圏や3和音・4和音の構成音をゲーム感覚で学べる音楽理論ゲーム。オンラインランキング機能付き。
+			</p>
+			<a
+				href="https://dara-dara-bouka.github.io/harmonic-orbit/"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				サイトを開く →
+			</a>
+		</li>
+
+		<li class="work-card">
+			<span class="tag">Percussion / Web Audio</span>
+			<h2>Percussion Rudiments Practice</h2>
+			<p>
+				BPM調整やループ再生に対応した、ドラム・パーカッションの基礎ルーディメンツ練習用ブラウザアプリ。
+			</p>
+			<a
+				href="https://dara-dara-bouka.github.io/rudiments/"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				サイトを開く →
+			</a>
+		</li>
+
+		<li class="work-card">
+			<span class="tag">Astro / WebGL / Vercel</span>
+			<h2>だらぶっかのホームページ</h2>
+			<p>
+				Astroで構築したポートフォリオサイト。ページ遷移時に直前のページと現在のページのオーロラ色が溶け合う背景を実装しています。
+			</p>
 		</li>
 	</ul>
 
@@ -26,11 +73,79 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <style>
+	h1 {
+		margin: 0 0 0.4rem;
+		font-size: 1.6rem;
+	}
+
+	.intro {
+		margin: 0 0 1.5rem;
+		color: rgba(230, 237, 243, 0.8);
+	}
+
+	.works-list {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 2.25rem;
+		display: grid;
+		gap: 1rem;
+	}
+
+	.work-card {
+		background-color: rgba(255, 255, 255, 0.04);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 10px;
+		padding: 1.2rem 1.3rem;
+		transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+	}
+
+	.work-card:hover {
+		border-color: rgba(192, 132, 252, 0.6);
+		background-color: rgba(255, 255, 255, 0.07);
+		transform: translateY(-2px);
+	}
+
+	.tag {
+		display: inline-block;
+		font-size: 0.74rem;
+		padding: 0.15rem 0.6rem;
+		border-radius: 999px;
+		background-color: rgba(192, 132, 252, 0.16);
+		color: #d8b4fe;
+		font-weight: 700;
+	}
+
+	.work-card h2 {
+		font-size: 1.12rem;
+		margin: 0.45rem 0 0.35rem;
+	}
+
+	.work-card p {
+		margin: 0 0 0.65rem;
+		font-size: 0.92rem;
+		color: rgba(230, 237, 243, 0.78);
+	}
+
+	.work-card a {
+		color: #d8b4fe;
+		text-decoration: none;
+		font-size: 0.9rem;
+		font-weight: 700;
+	}
+
+	.work-card a:hover {
+		text-decoration: underline;
+	}
+
+	h2 {
+		font-size: 1.15rem;
+		margin: 0 0 0.75rem;
+	}
+
 	.video-wrapper iframe {
 		width: 100%;
 		aspect-ratio: 16 / 9;
 		border-radius: 8px;
-		border: none;
+		border: 1px solid rgba(255, 255, 255, 0.14);
 	}
 </style>
-
