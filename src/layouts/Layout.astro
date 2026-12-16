@@ -11,7 +11,7 @@ const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-mode="dark">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -22,17 +22,39 @@ const currentPath = Astro.url.pathname;
 			href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap"
 			rel="stylesheet"
 		/>
+		<script is:inline>
+			// 最初の描画前に保存済みモードを反映してチラつきを防ぐ
+			(() => {
+				try {
+					const saved = localStorage.getItem('siteColorMode');
+					const mode = saved === 'light' || saved === 'dark' ? saved : 'dark';
+					document.documentElement.setAttribute('data-mode', mode);
+				} catch {
+					document.documentElement.setAttribute('data-mode', 'dark');
+				}
+			})();
+		</script>
 	</head>
 	<body>
 		<AuroraBackground theme={theme} />
 
 		<div class="container">
-			<header>
+			<header class="site-header">
 				<nav>
 					<a href="/" class={currentPath === '/' ? 'active' : ''}>Home</a>
 					<a href="/about" class={currentPath.startsWith('/about') ? 'active' : ''}>About</a>
 					<a href="/works" class={currentPath.startsWith('/works') ? 'active' : ''}>Works</a>
 				</nav>
+
+				<button
+					type="button"
+					id="mode-toggle"
+					class="mode-switch"
+					aria-label="表示モードを切り替え"
+				>
+					<span class="mode-icon" aria-hidden="true">◐</span>
+					<span id="mode-label">Dark</span>
+				</button>
 			</header>
 
 			<main id="page-panel" class="panel-entering">
@@ -43,22 +65,45 @@ const currentPath = Astro.url.pathname;
 		</div>
 
 		<script>
+			const root = document.documentElement;
+			const toggleBtn = document.getElementById('mode-toggle');
+			const modeLabel = document.getElementById('mode-label');
+
+			const syncModeUI = (mode: 'dark' | 'light') => {
+				root.setAttribute('data-mode', mode);
+				if (modeLabel) {
+					modeLabel.textContent = mode === 'dark' ? 'Dark' : 'Light';
+				}
+				window.dispatchEvent(new CustomEvent('aurora-mode-change', { detail: { mode } }));
+			};
+
+			const initialMode = root.getAttribute('data-mode') === 'light' ? 'light' : 'dark';
+			syncModeUI(initialMode);
+
+			toggleBtn?.addEventListener('click', () => {
+				const current = root.getAttribute('data-mode') === 'light' ? 'light' : 'dark';
+				const next: 'dark' | 'light' = current === 'dark' ? 'light' : 'dark';
+				try {
+					localStorage.setItem('siteColorMode', next);
+				} catch {
+					// ストレージが使えない環境は無視
+				}
+				syncModeUI(next);
+			});
+
 			const panel = document.getElementById('page-panel');
 
-			// 初期表示時にゆっくり現れる
 			requestAnimationFrame(() => {
 				requestAnimationFrame(() => {
 					panel?.classList.remove('panel-entering');
 				});
 			});
 
-			// ブラウザの「戻る・進む」でキャッシュから復元された場合も元に戻す
 			window.addEventListener('pageshow', () => {
 				panel?.classList.remove('panel-leaving');
 				panel?.classList.remove('panel-entering');
 			});
 
-			// 内部リンククリック時にゆっくり消えてから移動する
 			document.querySelectorAll('a[href^="/"]').forEach((link) => {
 				link.addEventListener('click', (e) => {
 					const anchor = e.currentTarget as HTMLAnchorElement;
@@ -85,6 +130,26 @@ const currentPath = Astro.url.pathname;
 </html>
 
 <style>
+	:root[data-mode='dark'] {
+		--bg-fallback: #090d14;
+		--text-main: #e6edf3;
+		--text-muted: rgba(230, 237, 243, 0.65);
+		--text-active: #ffffff;
+		--border-subtle: rgba(255, 255, 255, 0.14);
+		--panel-bg: rgba(13, 17, 23, 0.68);
+		--panel-border: rgba(255, 255, 255, 0.12);
+	}
+
+	:root[data-mode='light'] {
+		--bg-fallback: #eef3f8;
+		--text-main: #16202a;
+		--text-muted: rgba(22, 32, 42, 0.62);
+		--text-active: #090e14;
+		--border-subtle: rgba(22, 32, 42, 0.14);
+		--panel-bg: rgba(255, 255, 255, 0.72);
+		--panel-border: rgba(22, 32, 42, 0.12);
+	}
+
 	* {
 		box-sizing: border-box;
 	}
@@ -94,8 +159,9 @@ const currentPath = Astro.url.pathname;
 		padding: 2rem 1.25rem;
 		font-family: "Zen Kaku Gothic New", sans-serif;
 		line-height: 1.8;
-		color: #e6edf3;
-		background-color: #090d14;
+		color: var(--text-main);
+		background-color: var(--bg-fallback);
+		transition: color 0.35s ease, background-color 0.35s ease;
 	}
 
 	.container {
@@ -103,16 +169,24 @@ const currentPath = Astro.url.pathname;
 		margin: 0 auto;
 	}
 
+	.site-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--border-subtle);
+		transition: border-color 0.35s ease;
+	}
+
 	nav {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 1.5rem;
-		padding-bottom: 1rem;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 	}
 
 	nav a {
-		color: rgba(230, 237, 243, 0.65);
+		color: var(--text-muted);
 		text-decoration: none;
 		font-weight: 700;
 		transition: color 0.25s ease;
@@ -120,20 +194,56 @@ const currentPath = Astro.url.pathname;
 
 	nav a:hover,
 	nav a.active {
-		color: #ffffff;
+		color: var(--text-active);
+	}
+
+	/* ボタン枠を消した控えめなテキスト＋アイコン切り替え */
+	.mode-switch {
+		appearance: none;
+		-webkit-appearance: none;
+		background: transparent;
+		border: none;
+		padding: 0.2rem 0.25rem;
+		color: var(--text-muted);
+		font-family: inherit;
+		font-size: 0.85rem;
+		font-weight: 700;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		cursor: pointer;
+		transition: color 0.25s ease, transform 0.25s ease;
+	}
+
+	.mode-switch:hover {
+		color: var(--text-active);
+	}
+
+	.mode-switch:hover .mode-icon {
+		transform: rotate(25deg);
+	}
+
+	.mode-icon {
+		font-size: 1rem;
+		line-height: 1;
+		transition: transform 0.35s ease;
 	}
 
 	main {
-		background-color: rgba(13, 17, 23, 0.68);
+		background-color: var(--panel-bg);
 		backdrop-filter: blur(14px);
 		-webkit-backdrop-filter: blur(14px);
-		border: 1px solid rgba(255, 255, 255, 0.12);
+		border: 1px solid var(--panel-border);
 		border-radius: 14px;
 		padding: 2rem;
 		margin-top: 1.5rem;
 		opacity: 1;
 		transform: translateY(0);
-		transition: opacity 0.45s ease, transform 0.45s ease;
+		transition:
+			opacity 0.45s ease,
+			transform 0.45s ease,
+			background-color 0.35s ease,
+			border-color 0.35s ease;
 	}
 
 	main.panel-entering {
@@ -152,13 +262,16 @@ const currentPath = Astro.url.pathname;
 		margin-top: 2rem;
 		padding-top: 1rem;
 		font-size: 0.85rem;
-		color: rgba(230, 237, 243, 0.6);
+		color: var(--text-muted);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		main,
 		main.panel-entering,
-		main.panel-leaving {
+		main.panel-leaving,
+		body,
+		.mode-switch,
+		.mode-icon {
 			opacity: 1;
 			transform: none;
 			transition: none;

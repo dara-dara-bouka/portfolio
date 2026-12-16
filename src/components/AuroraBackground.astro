@@ -5,18 +5,33 @@ interface Props {
 
 const { theme = 'home' } = Astro.props;
 
-const palettes = {
+const darkPalettes = {
 	home: {
-		main: [0.10, 0.42, 0.78], // ブルー
-		sub: [0.06, 0.16, 0.34],  // ディープネイビー
+		main: [0.10, 0.42, 0.78],
+		sub: [0.06, 0.16, 0.34],
 	},
 	about: {
-		main: [0.08, 0.58, 0.48], // エメラルド・ティール
-		sub: [0.05, 0.22, 0.24],  // ディープグリーン
+		main: [0.08, 0.58, 0.48],
+		sub: [0.05, 0.22, 0.24],
 	},
 	works: {
-		main: [0.58, 0.22, 0.76], // バイオレット
-		sub: [0.18, 0.10, 0.34],  // ディープパープル
+		main: [0.58, 0.22, 0.76],
+		sub: [0.18, 0.10, 0.34],
+	},
+};
+
+const lightPalettes = {
+	home: {
+		main: [0.45, 0.72, 0.96],
+		sub: [0.72, 0.84, 0.96],
+	},
+	about: {
+		main: [0.46, 0.82, 0.74],
+		sub: [0.72, 0.90, 0.85],
+	},
+	works: {
+		main: [0.78, 0.58, 0.94],
+		sub: [0.85, 0.78, 0.95],
 	},
 };
 ---
@@ -24,7 +39,8 @@ const palettes = {
 <canvas
 	id="aurora-canvas"
 	data-theme={theme}
-	data-palettes={JSON.stringify(palettes)}
+	data-dark-palettes={JSON.stringify(darkPalettes)}
+	data-light-palettes={JSON.stringify(lightPalettes)}
 ></canvas>
 
 <style>
@@ -48,20 +64,33 @@ const palettes = {
 			powerPreference: 'high-performance',
 		});
 
-		const palettes = JSON.parse(canvas.dataset.palettes || '{}');
+		const darkPalettes = JSON.parse(canvas.dataset.darkPalettes || '{}');
+		const lightPalettes = JSON.parse(canvas.dataset.lightPalettes || '{}');
 		const currTheme = canvas.dataset.theme || 'home';
 
 		const storedPrev = sessionStorage.getItem('auroraPrevTheme');
-		const prevTheme = storedPrev && palettes[storedPrev] ? storedPrev : currTheme;
+		const prevTheme = storedPrev && darkPalettes[storedPrev] ? storedPrev : currTheme;
 		sessionStorage.setItem('auroraPrevTheme', currTheme);
 
 		const savedElapsed = Number(sessionStorage.getItem('auroraElapsed') || '0');
 		const baseOffset = Number.isFinite(savedElapsed) ? savedElapsed : 0;
 
-		const prevPalette = palettes[prevTheme] || palettes.home;
-		const currPalette = palettes[currTheme] || palettes.home;
+		const getPair = (paletteMap: Record<string, { main: number[]; sub: number[] }>) => {
+			const prevP = paletteMap[prevTheme] || paletteMap.home;
+			const currP = paletteMap[currTheme] || paletteMap.home;
+			return {
+				prevMain: prevP.main,
+				prevSub: prevP.sub,
+				currMain: currP.main,
+				currSub: currP.sub,
+			};
+		};
 
-		const baseDark = [0.032, 0.042, 0.072];
+		const dPair = getPair(darkPalettes);
+		const lPair = getPair(lightPalettes);
+
+		const darkBase = [0.032, 0.042, 0.072];
+		const lightBase = [0.925, 0.950, 0.975];
 
 		if (gl) {
 			const vsSource = `
@@ -75,12 +104,18 @@ const palettes = {
 				precision mediump float;
 				uniform float u_time;
 				uniform float u_blend;
+				uniform float u_modeMix;
 				uniform vec2 u_res;
-				uniform vec3 u_prevMain;
-				uniform vec3 u_prevSub;
-				uniform vec3 u_currMain;
-				uniform vec3 u_currSub;
-				uniform vec3 u_base;
+				uniform vec3 u_dPrevMain;
+				uniform vec3 u_dPrevSub;
+				uniform vec3 u_dCurrMain;
+				uniform vec3 u_dCurrSub;
+				uniform vec3 u_lPrevMain;
+				uniform vec3 u_lPrevSub;
+				uniform vec3 u_lCurrMain;
+				uniform vec3 u_lCurrSub;
+				uniform vec3 u_darkBase;
+				uniform vec3 u_lightBase;
 
 				void main() {
 					vec2 uv = gl_FragCoord.xy / u_res.xy;
@@ -89,11 +124,15 @@ const palettes = {
 
 					float t = u_time * 0.16;
 
-					// 前の色と今の色を時間経過でゆっくり補間
-					vec3 colorA = mix(u_prevMain, u_currMain, u_blend);
-					vec3 colorB = mix(u_prevSub, u_currSub, u_blend);
+					vec3 dMain = mix(u_dPrevMain, u_dCurrMain, u_blend);
+					vec3 dSub = mix(u_dPrevSub, u_dCurrSub, u_blend);
+					vec3 lMain = mix(u_lPrevMain, u_lCurrMain, u_blend);
+					vec3 lSub = mix(u_lPrevSub, u_lCurrSub, u_blend);
 
-					// 2色の領域が画面内で共存しながら揺らぐ
+					vec3 colorA = mix(dMain, lMain, u_modeMix);
+					vec3 colorB = mix(dSub, lSub, u_modeMix);
+					vec3 baseCol = mix(u_darkBase, u_lightBase, u_modeMix);
+
 					vec2 centerA = vec2(0.32 * aspect + sin(t * 0.8) * 0.22, 0.62 + cos(t * 0.65) * 0.18);
 					float waveA = sin(p.x * 3.4 + t * 1.05 + cos(p.y * 2.9 - t * 0.85)) * 0.14;
 					float distA = length(p - centerA) + waveA;
@@ -111,8 +150,9 @@ const palettes = {
 						clamp(weightB / totalW, 0.0, 1.0)
 					);
 
-					float presence = clamp(max(weightA, weightB) * 0.78, 0.0, 0.78);
-					vec3 col = mix(u_base, mixedTwoColors, presence);
+					float strength = mix(0.78, 0.55, u_modeMix);
+					float presence = clamp(max(weightA, weightB) * strength, 0.0, strength);
+					vec3 col = mix(baseCol, mixedTwoColors, presence);
 
 					gl_FragColor = vec4(col, 1.0);
 				}
@@ -145,13 +185,28 @@ const palettes = {
 
 			const uTime = gl.getUniformLocation(prog, 'u_time');
 			const uBlend = gl.getUniformLocation(prog, 'u_blend');
+			const uModeMix = gl.getUniformLocation(prog, 'u_modeMix');
 			const uRes = gl.getUniformLocation(prog, 'u_res');
 
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_prevMain'), prevPalette.main);
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_prevSub'), prevPalette.sub);
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_currMain'), currPalette.main);
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_currSub'), currPalette.sub);
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_base'), baseDark);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dPrevMain'), dPair.prevMain);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dPrevSub'), dPair.prevSub);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dCurrMain'), dPair.currMain);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dCurrSub'), dPair.currSub);
+
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_lPrevMain'), lPair.prevMain);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_lPrevSub'), lPair.prevSub);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_lCurrMain'), lPair.currMain);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_lCurrSub'), lPair.currSub);
+
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_darkBase'), darkBase);
+			gl.uniform3fv(gl.getUniformLocation(prog, 'u_lightBase'), lightBase);
+
+			let targetMode = document.documentElement.getAttribute('data-mode') === 'light' ? 1.0 : 0.0;
+			let currentModeMix = targetMode;
+
+			window.addEventListener('aurora-mode-change', ((e: CustomEvent<{ mode: 'dark' | 'light' }>) => {
+				targetMode = e.detail?.mode === 'light' ? 1.0 : 0.0;
+			}) as EventListener);
 
 			let width = 0;
 			let height = 0;
@@ -175,20 +230,29 @@ const palettes = {
 
 			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 			const start = performance.now();
-			const transitionDuration = 1.8; // 1.8秒かけてゆっくり新色へ溶け込む
+			const transitionDuration = 1.8;
 			const sameTheme = prevTheme === currTheme;
 			let rafId = 0;
 			let lastSave = 0;
+			let lastFrame = start;
 
 			const render = (now: number) => {
+				const dt = Math.min((now - lastFrame) * 0.001, 0.1);
+				lastFrame = now;
+
 				const localSec = (now - start) * 0.001;
 				const elapsed = baseOffset + localSec;
 
 				const rawBlend = sameTheme ? 1.0 : Math.min(localSec / transitionDuration, 1.0);
 				const smoothBlend = rawBlend * rawBlend * (3.0 - 2.0 * rawBlend);
 
+				// モード切り替えもなめらかに追従
+				const speed = 1.0 - Math.exp(-dt * 8.0);
+				currentModeMix += (targetMode - currentModeMix) * speed;
+
 				gl.uniform1f(uTime, elapsed);
 				gl.uniform1f(uBlend, smoothBlend);
+				gl.uniform1f(uModeMix, currentModeMix);
 				gl.drawArrays(gl.TRIANGLES, 0, 6);
 
 				if (now - lastSave > 500) {
