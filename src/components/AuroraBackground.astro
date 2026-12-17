@@ -332,7 +332,8 @@ const lightPalettes = {
 
 			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 			let start = performance.now();
-			const transitionDuration = 2.6;
+			const holdDuration = 1.0;
+			const transitionDuration = 3.5;
 			let sameTheme = prevTheme === currTheme;
 			let rafId = 0;
 			let lastSave = 0;
@@ -356,7 +357,8 @@ const lightPalettes = {
 				const localSec = (now - start) * 0.001;
 				const elapsed = baseOffset + localSec;
 
-				const rawBlend = sameTheme ? 1.0 : Math.min(localSec / transitionDuration, 1.0);
+				const blendProgress = Math.max(0, Math.min((localSec - holdDuration) / transitionDuration, 1.0));
+				const rawBlend = sameTheme ? 1.0 : blendProgress;
 				const s1 = rawBlend * rawBlend * (3.0 - 2.0 * rawBlend);
 				const smoothBlend = s1 * s1 * (3.0 - 2.0 * s1);
 
