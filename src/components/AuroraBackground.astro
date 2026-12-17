@@ -176,7 +176,6 @@ const lightPalettes = {
 					vec3 lMain = mix(u_lPrevMain, u_lCurrMain, u_blend);
 					vec3 lSub = mix(u_lPrevSub, u_lCurrSub, u_blend);
 
-					// u_modeMix: 0.0 = Dark, 1.0 = Light
 					vec3 colorA = mix(dMain, lMain, u_modeMix);
 					vec3 colorB = mix(dSub, lSub, u_modeMix);
 					vec3 baseCol = mix(u_darkBase, u_lightBase, u_modeMix);
@@ -333,7 +332,7 @@ const lightPalettes = {
 
 			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 			let start = performance.now();
-			const transitionDuration = 1.4;
+			const transitionDuration = 2.6;
 			let sameTheme = prevTheme === currTheme;
 			let rafId = 0;
 			let lastSave = 0;
@@ -358,9 +357,10 @@ const lightPalettes = {
 				const elapsed = baseOffset + localSec;
 
 				const rawBlend = sameTheme ? 1.0 : Math.min(localSec / transitionDuration, 1.0);
-				const smoothBlend = rawBlend * rawBlend * (3.0 - 2.0 * rawBlend);
+				const s1 = rawBlend * rawBlend * (3.0 - 2.0 * rawBlend);
+				const smoothBlend = s1 * s1 * (3.0 - 2.0 * s1);
 
-				const modeSpeed = 1.0 - Math.exp(-dt * 10.0);
+				const modeSpeed = 1.0 - Math.exp(-dt * 8.0);
 				currentModeMix += (targetMode - currentModeMix) * modeSpeed;
 
 				const ptrSpeed = 1.0 - Math.exp(-dt * 7.0);
