@@ -275,9 +275,38 @@ const lightPalettes = {
 			let targetMode = document.documentElement.getAttribute('data-mode') === 'dark' ? 0.0 : 1.0;
 			let currentModeMix = targetMode;
 
+			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			let start = performance.now();
+			const holdDuration = 1.0;
+			const transitionDuration = 3.5;
+			let sameTheme = prevTheme === currTheme;
+			let rafId = 0;
+			let lastSave = 0;
+			let lastFrame = start;
+
+			const syncModeFromDom = () => {
+				targetMode = document.documentElement.getAttribute('data-mode') === 'dark' ? 0.0 : 1.0;
+			};
+
+			syncModeFromDom();
+
 			window.addEventListener('aurora-mode-change', ((e: CustomEvent<{ mode: 'dark' | 'light' }>) => {
 				targetMode = e.detail?.mode === 'dark' ? 0.0 : 1.0;
 			}) as EventListener);
+
+			const modeObserver = new MutationObserver(() => {
+				syncModeFromDom();
+				if (reduceMotion) {
+					currentModeMix = targetMode;
+					gl.uniform1f(uModeMix, currentModeMix);
+					gl.drawArrays(gl.TRIANGLES, 0, 6);
+				}
+			});
+
+			modeObserver.observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: ['data-mode'],
+			});
 
 			let targetPtrX = initPtrX;
 			let targetPtrY = initPtrY;
@@ -330,15 +359,6 @@ const lightPalettes = {
 			window.addEventListener('resize', resize, { passive: true });
 			resize();
 
-			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-			let start = performance.now();
-			const holdDuration = 1.0;
-			const transitionDuration = 3.5;
-			let sameTheme = prevTheme === currTheme;
-			let rafId = 0;
-			let lastSave = 0;
-			let lastFrame = start;
-
 			const persistState = (elapsedSec: number) => {
 				try {
 					sessionStorage.setItem('auroraPrevTheme', currTheme);
@@ -354,7 +374,7 @@ const lightPalettes = {
 				const dt = Math.min((now - lastFrame) * 0.001, 0.1);
 				lastFrame = now;
 
-				targetMode = document.documentElement.getAttribute('data-mode') === 'dark' ? 0.0 : 1.0;
+				syncModeFromDom();
 
 				const localSec = (now - start) * 0.001;
 				const elapsed = baseOffset + localSec;
@@ -400,7 +420,7 @@ const lightPalettes = {
 			rafId = requestAnimationFrame(render);
 
 			window.addEventListener('aurora-page-shown', () => {
-				targetMode = document.documentElement.getAttribute('data-mode') === 'dark' ? 0.0 : 1.0;
+				syncModeFromDom();
 				currentModeMix = targetMode;
 				prevTheme = readStoredPrev();
 				sameTheme = prevTheme === currTheme;
