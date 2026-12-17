@@ -23,12 +23,12 @@ const darkPalettes = {
 		sub: [0.88, 0.92, 0.16],
 	},
 	novel: {
-		main: [0.86, 0.24, 0.46], // 深いクリムゾン・ローズ
-		sub: [0.22, 0.30, 0.78],  // 夜のインディゴブルー
+		main: [0.86, 0.24, 0.46],
+		sub: [0.22, 0.30, 0.78],
 	},
 	'lost-archive': {
-		main: [0.86, 0.64, 0.18], // 古びた記憶のアンバーゴールド
-		sub: [0.16, 0.54, 0.62],  // 静かなティールグリーン
+		main: [0.86, 0.64, 0.18],
+		sub: [0.16, 0.54, 0.62],
 	},
 };
 
@@ -102,7 +102,7 @@ const lightPalettes = {
 		sessionStorage.setItem('auroraPrevTheme', currTheme);
 
 		const savedElapsed = Number(sessionStorage.getItem('auroraElapsed') || '0');
-		const baseOffset = Number.isFinite(savedElapsed) ? savedElapsed : 0;
+		const baseOffset = Number.isFinite(savedElapsed) ? savedElapsed % 600 : 0;
 
 		const savedPtrX = Number(sessionStorage.getItem('auroraPtrX') || '0.5');
 		const savedPtrY = Number(sessionStorage.getItem('auroraPtrY') || '0.5');
@@ -135,7 +135,7 @@ const lightPalettes = {
 			`;
 
 			const fsSource = `
-				precision mediump float;
+				precision highp float;
 				uniform float u_time;
 				uniform float u_blend;
 				uniform float u_modeMix;
@@ -160,7 +160,7 @@ const lightPalettes = {
 					float aspect = u_res.x / max(u_res.y, 1.0);
 					vec2 p = vec2(uv.x * aspect, uv.y);
 
-					float t = u_time * 0.18;
+					float t = mod(u_time, 628.3185) * 0.18;
 
 					vec3 dMain = mix(u_dPrevMain, u_dCurrMain, u_blend);
 					vec3 dSub = mix(u_dPrevSub, u_dCurrSub, u_blend);
@@ -177,17 +177,18 @@ const lightPalettes = {
 
 					vec2 labVec = vec2(u_labPull.x * aspect, u_labPull.y);
 
-					vec2 centerA = vec2(0.26 * aspect + sin(t * 0.85) * 0.22, 0.65 + cos(t * 0.65) * 0.18);
+					float spanX = max(aspect, 0.72);
+					vec2 centerA = vec2((0.26 + sin(t * 0.85) * 0.18) * spanX, 0.66 + cos(t * 0.65) * 0.16);
 					centerA = mix(centerA, ptr, ptrPull * 0.28) + labVec * 0.65;
 					float waveA = sin(p.x * (3.6 * u_waveScale) + t * 1.1 + cos(p.y * (3.0 * u_waveScale) - t * 0.85) + ptrPull * 2.4) * 0.15;
 					float distA = length(p - centerA) + waveA;
-					float weightA = smoothstep(1.25, 0.04, distA);
+					float weightA = smoothstep(1.30, 0.04, distA);
 
-					vec2 centerB = vec2(0.78 * aspect + cos(t * 0.75 + 1.4) * 0.24, 0.34 + sin(t * 0.9 + 0.7) * 0.20);
+					vec2 centerB = vec2((0.76 + cos(t * 0.75 + 1.4) * 0.18) * spanX, 0.34 + sin(t * 0.9 + 0.7) * 0.16);
 					centerB = mix(centerB, ptr, ptrPull * 0.22) - labVec * 0.25;
 					float waveB = cos(p.y * (3.4 * u_waveScale) - t * 1.0 + sin(p.x * (2.8 * u_waveScale) + t * 0.8) - ptrPull * 2.0) * 0.15;
 					float distB = length(p - centerB) + waveB;
-					float weightB = smoothstep(1.25, 0.04, distB);
+					float weightB = smoothstep(1.30, 0.04, distB);
 
 					float totalW = max(weightA + weightB, 0.0001);
 					float ratioB = smoothstep(0.12, 0.88, clamp(weightB / totalW, 0.0, 1.0));
@@ -307,8 +308,8 @@ const lightPalettes = {
 			resize();
 
 			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-			const start = performance.now();
-			const transitionDuration = 2.2;
+			let start = performance.now();
+			const transitionDuration = 1.4;
 			const sameTheme = prevTheme === currTheme;
 			let rafId = 0;
 			let lastSave = 0;
@@ -316,7 +317,8 @@ const lightPalettes = {
 
 			const persistState = (elapsedSec: number) => {
 				try {
-					sessionStorage.setItem('auroraElapsed', elapsedSec.toFixed(2));
+					sessionStorage.setItem('auroraPrevTheme', currTheme);
+					sessionStorage.setItem('auroraElapsed', (elapsedSec % 600).toFixed(2));
 					sessionStorage.setItem('auroraPtrX', smoothPtrX.toFixed(4));
 					sessionStorage.setItem('auroraPtrY', smoothPtrY.toFixed(4));
 				} catch {
@@ -331,7 +333,7 @@ const lightPalettes = {
 				const localSec = (now - start) * 0.001;
 				const elapsed = baseOffset + localSec;
 
-				const rawBlend = sameTheme ? 1.0 : Math.min((localSec + 0.18) / transitionDuration, 1.0);
+				const rawBlend = sameTheme ? 1.0 : Math.min(localSec / transitionDuration, 1.0);
 				const smoothBlend = rawBlend * rawBlend * (3.0 - 2.0 * rawBlend);
 
 				const modeSpeed = 1.0 - Math.exp(-dt * 8.0);
@@ -368,6 +370,11 @@ const lightPalettes = {
 			};
 
 			rafId = requestAnimationFrame(render);
+
+			window.addEventListener('aurora-before-navigate', () => {
+				const currentElapsed = baseOffset + (performance.now() - start) * 0.001;
+				persistState(currentElapsed);
+			});
 
 			window.addEventListener('pagehide', () => {
 				cancelAnimationFrame(rafId);

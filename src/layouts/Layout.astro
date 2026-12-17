@@ -3,11 +3,22 @@ import AuroraBackground from '../components/AuroraBackground.astro';
 
 interface Props {
 	title: string;
+	description?: string;
+	ogImage?: string;
 	theme?: 'home' | 'about' | 'works' | 'lab' | 'novel' | 'lost-archive';
 }
 
-const { title, theme = 'home' } = Astro.props;
+const {
+	title,
+	description = 'だらぶっかのポートフォリオ＆アーカイブサイト。Web開発、音楽理論の可視化、制作物や実験スペースなどをまとめています。',
+	ogImage = '/images/ogp.png',
+	theme = 'home',
+} = Astro.props;
+
 const currentPath = Astro.url.pathname;
+const origin = Astro.site ? Astro.site.origin : Astro.url.origin;
+const canonicalUrl = new URL(currentPath, origin).toString();
+const ogImageUrl = new URL(ogImage, origin).toString();
 ---
 
 <!doctype html>
@@ -15,7 +26,24 @@ const currentPath = Astro.url.pathname;
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonicalUrl} />
 		<link rel="icon" type="image/jpeg" href="/images/profile.jpg?v=2" />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="だらぶっかのホームページ" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:image" content={ogImageUrl} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImageUrl} />
+
 		<title>{title}</title>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -95,38 +123,72 @@ const currentPath = Astro.url.pathname;
 			});
 
 			const panel = document.getElementById('page-panel');
+			let isNavigating = false;
 
-			requestAnimationFrame(() => {
+			const playEnterFade = () => {
+				if (!panel) return;
+				isNavigating = false;
+				panel.classList.remove('panel-leaving');
+				panel.classList.add('panel-entering');
+				// 強制リフローしてからクラスを外すことで確実にフェードインさせる
+				void panel.offsetWidth;
 				requestAnimationFrame(() => {
-					panel?.classList.remove('panel-entering');
+					panel.classList.remove('panel-entering');
 				});
-			});
+			};
+
+			playEnterFade();
 
 			window.addEventListener('pageshow', () => {
-				panel?.classList.remove('panel-leaving');
-				panel?.classList.remove('panel-entering');
+				playEnterFade();
 			});
 
-			document.querySelectorAll('a[href^="/"]').forEach((link) => {
-				link.addEventListener('click', (e) => {
-					const anchor = e.currentTarget as HTMLAnchorElement;
-					const href = anchor.getAttribute('href');
-					if (!href || anchor.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
-						return;
-					}
+			document.addEventListener('click', (e) => {
+				const target = e.target as HTMLElement | null;
+				const anchor = target?.closest('a[href^="/"]') as HTMLAnchorElement | null;
+				if (!anchor) return;
 
-					const targetUrl = new URL(href, window.location.origin);
-					if (targetUrl.pathname === window.location.pathname && targetUrl.hash === window.location.hash) {
-						return;
-					}
+				const href = anchor.getAttribute('href');
+				if (
+					!href ||
+					anchor.target === '_blank' ||
+					anchor.hasAttribute('download') ||
+					e.metaKey ||
+					e.ctrlKey ||
+					e.shiftKey ||
+					e.altKey ||
+					e.button !== 0
+				) {
+					return;
+				}
 
-					e.preventDefault();
-					panel?.classList.add('panel-leaving');
+				const targetUrl = new URL(href, window.location.origin);
+				if (
+					targetUrl.pathname === window.location.pathname &&
+					targetUrl.search === window.location.search &&
+					targetUrl.hash
+				) {
+					return;
+				}
+				if (
+					targetUrl.pathname === window.location.pathname &&
+					targetUrl.search === window.location.search &&
+					!targetUrl.hash
+				) {
+					return;
+				}
 
-					window.setTimeout(() => {
-						window.location.href = anchor.href;
-					}, 320);
-				});
+				e.preventDefault();
+				if (isNavigating) return;
+				isNavigating = true;
+
+				window.dispatchEvent(new CustomEvent('aurora-before-navigate'));
+				panel?.classList.remove('panel-entering');
+				panel?.classList.add('panel-leaving');
+
+				window.setTimeout(() => {
+					window.location.href = targetUrl.toString();
+				}, 300);
 			});
 		</script>
 	</body>
@@ -257,7 +319,7 @@ const currentPath = Astro.url.pathname;
 		margin-top: 0;
 		opacity: 1;
 		transform: translateY(0);
-		transition: opacity 0.45s ease, transform 0.45s ease;
+		transition: opacity 0.42s ease, transform 0.42s ease;
 	}
 
 	main.panel-entering {
@@ -269,7 +331,7 @@ const currentPath = Astro.url.pathname;
 	main.panel-leaving {
 		opacity: 0;
 		transform: translateY(-8px);
-		transition: opacity 0.32s ease, transform 0.32s ease;
+		transition: opacity 0.28s ease, transform 0.28s ease;
 	}
 
 	footer {
