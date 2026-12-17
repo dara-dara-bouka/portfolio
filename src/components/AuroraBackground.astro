@@ -354,6 +354,9 @@ const lightPalettes = {
 				const dt = Math.min((now - lastFrame) * 0.001, 0.1);
 				lastFrame = now;
 
+				// 毎フレーム HTML の data-mode を直接参照して CSS と同期させる
+				targetMode = document.documentElement.getAttribute('data-mode') === 'dark' ? 0.0 : 1.0;
+
 				const localSec = (now - start) * 0.001;
 				const elapsed = baseOffset + localSec;
 
