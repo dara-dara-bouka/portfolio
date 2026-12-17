@@ -7,55 +7,55 @@ const { theme = 'home' } = Astro.props;
 
 const darkPalettes = {
 	home: {
-		main: [0.06, 0.56, 0.98],
-		sub: [0.92, 0.28, 0.58],
+		main: [0.05, 0.58, 1.00],
+		sub: [0.96, 0.24, 0.62],
 	},
 	about: {
-		main: [0.04, 0.76, 0.58],
-		sub: [0.95, 0.54, 0.14],
+		main: [0.03, 0.80, 0.58],
+		sub: [0.98, 0.52, 0.12],
 	},
 	works: {
-		main: [0.68, 0.24, 0.96],
-		sub: [0.12, 0.78, 0.86],
+		main: [0.72, 0.22, 1.00],
+		sub: [0.08, 0.82, 0.90],
 	},
 	lab: {
-		main: [0.05, 0.82, 0.88],
-		sub: [0.88, 0.92, 0.16],
+		main: [0.04, 0.86, 0.92],
+		sub: [0.92, 0.95, 0.14],
 	},
 	novel: {
-		main: [0.86, 0.24, 0.46],
-		sub: [0.22, 0.30, 0.78],
+		main: [0.90, 0.20, 0.46],
+		sub: [0.20, 0.28, 0.86],
 	},
 	'lost-archive': {
-		main: [0.86, 0.64, 0.18],
-		sub: [0.16, 0.54, 0.62],
+		main: [0.92, 0.66, 0.14],
+		sub: [0.12, 0.58, 0.68],
 	},
 };
 
 const lightPalettes = {
 	home: {
-		main: [0.18, 0.62, 0.98],
-		sub: [0.95, 0.42, 0.68],
+		main: [0.56, 0.84, 1.00],
+		sub: [1.00, 0.72, 0.86],
 	},
 	about: {
-		main: [0.10, 0.72, 0.56],
-		sub: [0.96, 0.62, 0.20],
+		main: [0.52, 0.90, 0.78],
+		sub: [1.00, 0.80, 0.52],
 	},
 	works: {
-		main: [0.62, 0.34, 0.95],
-		sub: [0.16, 0.74, 0.84],
+		main: [0.80, 0.68, 1.00],
+		sub: [0.54, 0.88, 0.95],
 	},
 	lab: {
-		main: [0.08, 0.72, 0.82],
-		sub: [0.84, 0.86, 0.18],
+		main: [0.50, 0.90, 0.96],
+		sub: [0.95, 0.95, 0.54],
 	},
 	novel: {
-		main: [0.90, 0.36, 0.54],
-		sub: [0.34, 0.44, 0.86],
+		main: [1.00, 0.68, 0.78],
+		sub: [0.68, 0.76, 1.00],
 	},
 	'lost-archive': {
-		main: [0.88, 0.68, 0.24],
-		sub: [0.22, 0.62, 0.68],
+		main: [0.98, 0.84, 0.52],
+		sub: [0.58, 0.84, 0.88],
 	},
 };
 ---
@@ -132,8 +132,8 @@ const lightPalettes = {
 			};
 		};
 
-		const darkBase = [0.025, 0.032, 0.060];
-		const lightBase = [0.890, 0.920, 0.955];
+		const darkBase = [0.015, 0.020, 0.040];
+		const lightBase = [0.955, 0.970, 0.990];
 
 		if (gl) {
 			const vsSource = `
@@ -176,6 +176,7 @@ const lightPalettes = {
 					vec3 lMain = mix(u_lPrevMain, u_lCurrMain, u_blend);
 					vec3 lSub = mix(u_lPrevSub, u_lCurrSub, u_blend);
 
+					// u_modeMix: 0.0 = Dark, 1.0 = Light
 					vec3 colorA = mix(dMain, lMain, u_modeMix);
 					vec3 colorB = mix(dSub, lSub, u_modeMix);
 					vec3 baseCol = mix(u_darkBase, u_lightBase, u_modeMix);
@@ -203,7 +204,7 @@ const lightPalettes = {
 					float ratioB = smoothstep(0.12, 0.88, clamp(weightB / totalW, 0.0, 1.0));
 					vec3 mixedTwoColors = mix(colorA, colorB, ratioB);
 
-					float strength = mix(0.92, 0.76, u_modeMix);
+					float strength = mix(0.95, 0.55, u_modeMix);
 					float presence = clamp(max(weightA, weightB) * strength, 0.0, 0.96);
 					vec3 col = mix(baseCol, mixedTwoColors, presence);
 
@@ -272,11 +273,11 @@ const lightPalettes = {
 			gl.uniform3fv(gl.getUniformLocation(prog, 'u_darkBase'), darkBase);
 			gl.uniform3fv(gl.getUniformLocation(prog, 'u_lightBase'), lightBase);
 
-			let targetMode = document.documentElement.getAttribute('data-mode') === 'light' ? 1.0 : 0.0;
+			let targetMode = document.documentElement.getAttribute('data-mode') === 'dark' ? 0.0 : 1.0;
 			let currentModeMix = targetMode;
 
 			window.addEventListener('aurora-mode-change', ((e: CustomEvent<{ mode: 'dark' | 'light' }>) => {
-				targetMode = e.detail?.mode === 'light' ? 1.0 : 0.0;
+				targetMode = e.detail?.mode === 'dark' ? 0.0 : 1.0;
 			}) as EventListener);
 
 			let targetPtrX = initPtrX;
@@ -359,7 +360,7 @@ const lightPalettes = {
 				const rawBlend = sameTheme ? 1.0 : Math.min(localSec / transitionDuration, 1.0);
 				const smoothBlend = rawBlend * rawBlend * (3.0 - 2.0 * rawBlend);
 
-				const modeSpeed = 1.0 - Math.exp(-dt * 8.0);
+				const modeSpeed = 1.0 - Math.exp(-dt * 10.0);
 				currentModeMix += (targetMode - currentModeMix) * modeSpeed;
 
 				const ptrSpeed = 1.0 - Math.exp(-dt * 7.0);

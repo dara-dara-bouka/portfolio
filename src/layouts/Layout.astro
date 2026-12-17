@@ -22,7 +22,7 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 ---
 
 <!doctype html>
-<html lang="ja" data-mode="dark">
+<html lang="ja" data-mode="light">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -55,10 +55,10 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 			(() => {
 				try {
 					const saved = localStorage.getItem('siteColorMode');
-					const mode = saved === 'light' || saved === 'dark' ? saved : 'dark';
+					const mode = saved === 'dark' || saved === 'light' ? saved : 'light';
 					document.documentElement.setAttribute('data-mode', mode);
 				} catch {
-					document.documentElement.setAttribute('data-mode', 'dark');
+					document.documentElement.setAttribute('data-mode', 'light');
 				}
 			})();
 		</script>
@@ -83,8 +83,8 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 					class="mode-switch"
 					aria-label="表示モードを切り替え"
 				>
-					<span class="mode-icon" aria-hidden="true">◐</span>
-					<span id="mode-label">Dark</span>
+					<span class="mode-icon" id="mode-icon" aria-hidden="true">☀</span>
+					<span id="mode-label">Light</span>
 				</button>
 			</header>
 
@@ -99,20 +99,24 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 			const root = document.documentElement;
 			const toggleBtn = document.getElementById('mode-toggle');
 			const modeLabel = document.getElementById('mode-label');
+			const modeIcon = document.getElementById('mode-icon');
 
 			const syncModeUI = (mode: 'dark' | 'light') => {
 				root.setAttribute('data-mode', mode);
 				if (modeLabel) {
 					modeLabel.textContent = mode === 'dark' ? 'Dark' : 'Light';
 				}
+				if (modeIcon) {
+					modeIcon.textContent = mode === 'dark' ? '☾' : '☀';
+				}
 				window.dispatchEvent(new CustomEvent('aurora-mode-change', { detail: { mode } }));
 			};
 
-			const initialMode = root.getAttribute('data-mode') === 'light' ? 'light' : 'dark';
+			const initialMode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
 			syncModeUI(initialMode);
 
 			toggleBtn?.addEventListener('click', () => {
-				const current = root.getAttribute('data-mode') === 'light' ? 'light' : 'dark';
+				const current = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
 				const next: 'dark' | 'light' = current === 'dark' ? 'light' : 'dark';
 				try {
 					localStorage.setItem('siteColorMode', next);
@@ -210,40 +214,44 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 </html>
 
 <style>
+	:root[data-mode='light'] {
+		--bg-fallback: #f3f6fb;
+		--text-main: #0b101b;
+		--text-muted: rgba(11, 16, 27, 0.74);
+		--text-active: #02040a;
+		--text-shadow: 0 1px 12px rgba(255, 255, 255, 0.85);
+		--accent: #0284c7;
+		--accent-about: #059669;
+		--accent-works: #7c3aed;
+		--accent-lab: #0891b2;
+		--accent-novel: #e11d48;
+		--accent-lost: #b45309;
+		--border-subtle: rgba(11, 16, 27, 0.18);
+		--card-bg: rgba(255, 255, 255, 0.72);
+		--card-hover-bg: rgba(255, 255, 255, 0.92);
+		--card-border: rgba(11, 16, 27, 0.16);
+		--switch-bg: rgba(255, 255, 255, 0.78);
+		--switch-border: rgba(11, 16, 27, 0.22);
+	}
+
 	:root[data-mode='dark'] {
-		--bg-fallback: #090d14;
-		--text-main: #f1f5f9;
-		--text-muted: rgba(241, 245, 249, 0.78);
+		--bg-fallback: #05070d;
+		--text-main: #f8fafc;
+		--text-muted: rgba(248, 250, 252, 0.76);
 		--text-active: #ffffff;
-		--text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
-		--accent: #93c5fd;
+		--text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+		--accent: #7dd3fc;
 		--accent-about: #6ee7b7;
-		--accent-works: #e9d5ff;
+		--accent-works: #ddd6fe;
 		--accent-lab: #67e8f9;
 		--accent-novel: #fda4af;
 		--accent-lost: #fde047;
 		--border-subtle: rgba(255, 255, 255, 0.22);
-		--card-bg: rgba(13, 17, 23, 0.48);
-		--card-hover-bg: rgba(13, 17, 23, 0.68);
-		--card-border: rgba(255, 255, 255, 0.16);
-	}
-
-	:root[data-mode='light'] {
-		--bg-fallback: #eef3f8;
-		--text-main: #090d16;
-		--text-muted: rgba(9, 13, 22, 0.78);
-		--text-active: #000000;
-		--text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65);
-		--accent: #0369a1;
-		--accent-about: #047857;
-		--accent-works: #6d28d9;
-		--accent-lab: #0e7490;
-		--accent-novel: #be123c;
-		--accent-lost: #a16207;
-		--border-subtle: rgba(9, 13, 22, 0.2);
-		--card-bg: rgba(255, 255, 255, 0.56);
-		--card-hover-bg: rgba(255, 255, 255, 0.78);
-		--card-border: rgba(9, 13, 22, 0.14);
+		--card-bg: rgba(8, 12, 22, 0.62);
+		--card-hover-bg: rgba(15, 23, 42, 0.82);
+		--card-border: rgba(255, 255, 255, 0.2);
+		--switch-bg: rgba(15, 23, 42, 0.75);
+		--switch-border: rgba(255, 255, 255, 0.28);
 	}
 
 	* {
@@ -297,33 +305,29 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 	.mode-switch {
 		appearance: none;
 		-webkit-appearance: none;
-		background: transparent;
-		border: none;
-		padding: 0.2rem 0.25rem;
-		color: var(--text-muted);
-		text-shadow: inherit;
+		background-color: var(--switch-bg);
+		border: 1px solid var(--switch-border);
+		border-radius: 999px;
+		padding: 0.28rem 0.75rem;
+		color: var(--text-active);
+		text-shadow: none;
 		font-family: inherit;
-		font-size: 0.85rem;
+		font-size: 0.82rem;
 		font-weight: 700;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
 		cursor: pointer;
-		transition: color 0.25s ease, transform 0.25s ease;
+		transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
 	}
 
 	.mode-switch:hover {
-		color: var(--text-active);
-	}
-
-	.mode-switch:hover .mode-icon {
-		transform: rotate(25deg);
+		transform: translateY(-1px);
 	}
 
 	.mode-icon {
-		font-size: 1rem;
+		font-size: 0.95rem;
 		line-height: 1;
-		transition: transform 0.35s ease;
 	}
 
 	main {
