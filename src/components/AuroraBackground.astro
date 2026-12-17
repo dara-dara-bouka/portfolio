@@ -97,9 +97,21 @@ const lightPalettes = {
 		const lightPalettes = JSON.parse(canvas.dataset.lightPalettes || '{}');
 		const currTheme = canvas.dataset.theme || 'home';
 
-		const storedPrev = sessionStorage.getItem('auroraPrevTheme');
-		const prevTheme = storedPrev && darkPalettes[storedPrev] ? storedPrev : currTheme;
-		sessionStorage.setItem('auroraPrevTheme', currTheme);
+		const readStoredPrev = () => {
+			try {
+				const p = sessionStorage.getItem('auroraPrevTheme');
+				return p && darkPalettes[p] ? p : currTheme;
+			} catch {
+				return currTheme;
+			}
+		};
+
+		let prevTheme = readStoredPrev();
+		try {
+			sessionStorage.setItem('auroraPrevTheme', currTheme);
+		} catch {
+			// 無視
+		}
 
 		const savedElapsed = Number(sessionStorage.getItem('auroraElapsed') || '0');
 		const baseOffset = Number.isFinite(savedElapsed) ? savedElapsed % 600 : 0;
@@ -109,8 +121,8 @@ const lightPalettes = {
 		const initPtrX = Number.isFinite(savedPtrX) ? Math.min(1, Math.max(0, savedPtrX)) : 0.5;
 		const initPtrY = Number.isFinite(savedPtrY) ? Math.min(1, Math.max(0, savedPtrY)) : 0.5;
 
-		const getPair = (paletteMap: Record<string, { main: number[]; sub: number[] }>) => {
-			const prevP = paletteMap[prevTheme] || paletteMap.home;
+		const getPair = (paletteMap: Record<string, { main: number[]; sub: number[] }>, fromTheme: string) => {
+			const prevP = paletteMap[fromTheme] || paletteMap.home;
 			const currP = paletteMap[currTheme] || paletteMap.home;
 			return {
 				prevMain: prevP.main,
@@ -119,9 +131,6 @@ const lightPalettes = {
 				currSub: currP.sub,
 			};
 		};
-
-		const dPair = getPair(darkPalettes);
-		const lPair = getPair(lightPalettes);
 
 		const darkBase = [0.025, 0.032, 0.060];
 		const lightBase = [0.890, 0.920, 0.955];
@@ -236,15 +245,29 @@ const lightPalettes = {
 			const uLabPull = gl.getUniformLocation(prog, 'u_labPull');
 			const uWaveScale = gl.getUniformLocation(prog, 'u_waveScale');
 
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dPrevMain'), dPair.prevMain);
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dPrevSub'), dPair.prevSub);
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dCurrMain'), dPair.currMain);
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_dCurrSub'), dPair.currSub);
+			const uDPrevMain = gl.getUniformLocation(prog, 'u_dPrevMain');
+			const uDPrevSub = gl.getUniformLocation(prog, 'u_dPrevSub');
+			const uDCurrMain = gl.getUniformLocation(prog, 'u_dCurrMain');
+			const uDCurrSub = gl.getUniformLocation(prog, 'u_dCurrSub');
+			const uLPrevMain = gl.getUniformLocation(prog, 'u_lPrevMain');
+			const uLPrevSub = gl.getUniformLocation(prog, 'u_lPrevSub');
+			const uLCurrMain = gl.getUniformLocation(prog, 'u_lCurrMain');
+			const uLCurrSub = gl.getUniformLocation(prog, 'u_lCurrSub');
 
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_lPrevMain'), lPair.prevMain);
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_lPrevSub'), lPair.prevSub);
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_lCurrMain'), lPair.currMain);
-			gl.uniform3fv(gl.getUniformLocation(prog, 'u_lCurrSub'), lPair.currSub);
+			const applyThemePair = (fromTheme: string) => {
+				const dp = getPair(darkPalettes, fromTheme);
+				const lp = getPair(lightPalettes, fromTheme);
+				gl.uniform3fv(uDPrevMain, dp.prevMain);
+				gl.uniform3fv(uDPrevSub, dp.prevSub);
+				gl.uniform3fv(uDCurrMain, dp.currMain);
+				gl.uniform3fv(uDCurrSub, dp.currSub);
+				gl.uniform3fv(uLPrevMain, lp.prevMain);
+				gl.uniform3fv(uLPrevSub, lp.prevSub);
+				gl.uniform3fv(uLCurrMain, lp.currMain);
+				gl.uniform3fv(uLCurrSub, lp.currSub);
+			};
+
+			applyThemePair(prevTheme);
 
 			gl.uniform3fv(gl.getUniformLocation(prog, 'u_darkBase'), darkBase);
 			gl.uniform3fv(gl.getUniformLocation(prog, 'u_lightBase'), lightBase);
@@ -310,7 +333,7 @@ const lightPalettes = {
 			const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 			let start = performance.now();
 			const transitionDuration = 1.4;
-			const sameTheme = prevTheme === currTheme;
+			let sameTheme = prevTheme === currTheme;
 			let rafId = 0;
 			let lastSave = 0;
 			let lastFrame = start;
@@ -370,6 +393,19 @@ const lightPalettes = {
 			};
 
 			rafId = requestAnimationFrame(render);
+
+			window.addEventListener('aurora-page-shown', () => {
+				prevTheme = readStoredPrev();
+				sameTheme = prevTheme === currTheme;
+				applyThemePair(prevTheme);
+				start = performance.now();
+				lastFrame = start;
+				try {
+					sessionStorage.setItem('auroraPrevTheme', currTheme);
+				} catch {
+					// 無視
+				}
+			});
 
 			window.addEventListener('aurora-before-navigate', () => {
 				const currentElapsed = baseOffset + (performance.now() - start) * 0.001;

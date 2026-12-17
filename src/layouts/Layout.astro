@@ -122,18 +122,21 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 				syncModeUI(next);
 			});
 
-			const panel = document.getElementById('page-panel');
+			const panel = document.getElementById('page-panel') as HTMLElement | null;
 			let isNavigating = false;
+			let navTimer = 0;
 
 			const playEnterFade = () => {
 				if (!panel) return;
 				isNavigating = false;
+				window.clearTimeout(navTimer);
 				panel.classList.remove('panel-leaving');
 				panel.classList.add('panel-entering');
-				// 強制リフローしてからクラスを外すことで確実にフェードインさせる
-				void panel.offsetWidth;
+
 				requestAnimationFrame(() => {
-					panel.classList.remove('panel-entering');
+					requestAnimationFrame(() => {
+						panel.classList.remove('panel-entering');
+					});
 				});
 			};
 
@@ -141,7 +144,39 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 
 			window.addEventListener('pageshow', () => {
 				playEnterFade();
+				window.dispatchEvent(new CustomEvent('aurora-page-shown'));
 			});
+
+			const navigateWithFade = (targetUrl: string) => {
+				if (!panel) {
+					window.location.href = targetUrl;
+					return;
+				}
+				if (isNavigating) return;
+				isNavigating = true;
+
+				window.dispatchEvent(new CustomEvent('aurora-before-navigate'));
+				panel.classList.remove('panel-entering');
+				panel.classList.add('panel-leaving');
+
+				let done = false;
+				const go = () => {
+					if (done) return;
+					done = true;
+					window.clearTimeout(navTimer);
+					window.location.href = targetUrl;
+				};
+
+				const onTransitionEnd = (ev: TransitionEvent) => {
+					if (ev.target === panel && ev.propertyName === 'opacity') {
+						panel.removeEventListener('transitionend', onTransitionEnd);
+						go();
+					}
+				};
+
+				panel.addEventListener('transitionend', onTransitionEnd);
+				navTimer = window.setTimeout(go, 320);
+			};
 
 			document.addEventListener('click', (e) => {
 				const target = e.target as HTMLElement | null;
@@ -163,32 +198,12 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 				}
 
 				const targetUrl = new URL(href, window.location.origin);
-				if (
-					targetUrl.pathname === window.location.pathname &&
-					targetUrl.search === window.location.search &&
-					targetUrl.hash
-				) {
-					return;
-				}
-				if (
-					targetUrl.pathname === window.location.pathname &&
-					targetUrl.search === window.location.search &&
-					!targetUrl.hash
-				) {
+				if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) {
 					return;
 				}
 
 				e.preventDefault();
-				if (isNavigating) return;
-				isNavigating = true;
-
-				window.dispatchEvent(new CustomEvent('aurora-before-navigate'));
-				panel?.classList.remove('panel-entering');
-				panel?.classList.add('panel-leaving');
-
-				window.setTimeout(() => {
-					window.location.href = targetUrl.toString();
-				}, 300);
+				navigateWithFade(targetUrl.toString());
 			});
 		</script>
 	</body>
