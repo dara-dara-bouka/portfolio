@@ -55,7 +55,7 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 			(() => {
 				try {
 					const saved = localStorage.getItem('siteColorMode');
-					const mode = saved === 'dark' || saved === 'light' ? saved : 'light';
+					const mode = saved === 'dark' ? 'dark' : 'light';
 					document.documentElement.setAttribute('data-mode', mode);
 				} catch {
 					document.documentElement.setAttribute('data-mode', 'light');
@@ -100,6 +100,10 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 			const toggleBtn = document.getElementById('mode-toggle');
 			const modeLabel = document.getElementById('mode-label');
 
+			const getCurrentMode = (): 'dark' | 'light' => {
+				return root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
+			};
+
 			const syncModeUI = (mode: 'dark' | 'light') => {
 				root.setAttribute('data-mode', mode);
 				if (modeLabel) {
@@ -108,12 +112,10 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 				window.dispatchEvent(new CustomEvent('aurora-mode-change', { detail: { mode } }));
 			};
 
-			const initialMode = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
-			syncModeUI(initialMode);
+			syncModeUI(getCurrentMode());
 
 			toggleBtn?.addEventListener('click', () => {
-				const current = root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
-				const next: 'dark' | 'light' = current === 'dark' ? 'light' : 'dark';
+				const next: 'dark' | 'light' = getCurrentMode() === 'dark' ? 'light' : 'dark';
 				try {
 					localStorage.setItem('siteColorMode', next);
 				} catch {
@@ -143,6 +145,12 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 			playEnterFade();
 
 			window.addEventListener('pageshow', () => {
+				try {
+					const saved = localStorage.getItem('siteColorMode');
+					syncModeUI(saved === 'dark' ? 'dark' : 'light');
+				} catch {
+					syncModeUI('light');
+				}
 				playEnterFade();
 				window.dispatchEvent(new CustomEvent('aurora-page-shown'));
 			});
