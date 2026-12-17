@@ -3,11 +3,14 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="Works | だらぶっかのホームページ" theme="works">
-	<h1>制作物</h1>
-	<p class="intro">これまでに制作・公開したWebアプリケーションやサイトの一覧です。</p>
+	<section class="works-hero">
+		<p class="eyebrow">WORKS &amp; PROJECTS</p>
+		<h1>制作物</h1>
+		<p class="intro">これまでに制作・公開したWebアプリケーションやサイトの一覧です。</p>
+	</section>
 
 	<ul class="works-list">
-		<li class="work-card">
+		<li class="work-item">
 			<span class="tag">GLSL / Rust / WebAssembly</span>
 			<h2>Immersive Circle of Fifths</h2>
 			<p>
@@ -22,7 +25,7 @@ import Layout from '../layouts/Layout.astro';
 			</a>
 		</li>
 
-		<li class="work-card">
+		<li class="work-item">
 			<span class="tag">Web Game / Supabase</span>
 			<h2>HARMONIC ORBIT</h2>
 			<p>
@@ -37,7 +40,7 @@ import Layout from '../layouts/Layout.astro';
 			</a>
 		</li>
 
-		<li class="work-card">
+		<li class="work-item">
 			<span class="tag">Percussion / Web Audio</span>
 			<h2>Percussion Rudiments Practice</h2>
 			<p>
@@ -52,7 +55,7 @@ import Layout from '../layouts/Layout.astro';
 			</a>
 		</li>
 
-		<li class="work-card">
+		<li class="work-item">
 			<span class="tag">Astro / WebGL / Vercel</span>
 			<h2>だらぶっかのホームページ</h2>
 			<p>
@@ -63,14 +66,29 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <style>
+	.works-hero {
+		padding: 1.5rem 0 3.2rem;
+	}
+
+	.eyebrow {
+		margin: 0 0 0.45rem;
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		color: var(--accent-works);
+	}
+
 	h1 {
-		margin: 0 0 0.4rem;
-		font-size: 1.6rem;
-		color: var(--text-main);
+		margin: 0 0 0.75rem;
+		font-size: clamp(2.2rem, 6.2vw, 3.6rem);
+		line-height: 1.15;
+		color: var(--text-active);
 	}
 
 	.intro {
-		margin: 0 0 1.5rem;
+		margin: 0;
+		max-width: 34rem;
+		font-size: 1rem;
 		color: var(--text-muted);
 	}
 
@@ -78,54 +96,59 @@ import Layout from '../layouts/Layout.astro';
 		list-style: none;
 		padding: 0;
 		margin: 0;
-		display: grid;
-		gap: 1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 3.5rem;
 	}
 
-	.work-card {
-		background-color: var(--card-bg);
-		border: 1px solid var(--card-border);
-		border-radius: 10px;
-		padding: 1.2rem 1.3rem;
-		transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+	.work-item {
+		background: transparent;
+		border: none;
+		border-radius: 0;
+		padding: 0;
+		transition: transform 0.25s ease;
 	}
 
-	.work-card:hover {
-		border-color: var(--accent-works);
-		background-color: var(--card-hover-bg);
-		transform: translateY(-2px);
+	.work-item:hover {
+		transform: translateX(6px);
 	}
 
 	.tag {
 		display: inline-block;
-		font-size: 0.74rem;
-		padding: 0.15rem 0.6rem;
-		border-radius: 999px;
-		background-color: var(--card-hover-bg);
+		font-size: 0.78rem;
+		letter-spacing: 0.08em;
+		padding: 0;
+		background: transparent;
 		color: var(--accent-works);
 		font-weight: 700;
 	}
 
-	.work-card h2 {
-		font-size: 1.12rem;
-		margin: 0.45rem 0 0.35rem;
-		color: var(--text-main);
+	.work-item h2 {
+		font-size: clamp(1.55rem, 4.2vw, 2.25rem);
+		line-height: 1.22;
+		margin: 0.35rem 0 0.55rem;
+		color: var(--text-active);
 	}
 
-	.work-card p {
-		margin: 0 0 0.65rem;
-		font-size: 0.92rem;
+	.work-item p {
+		margin: 0 0 0.85rem;
+		max-width: 36rem;
+		font-size: 0.96rem;
+		line-height: 1.85;
 		color: var(--text-muted);
 	}
 
-	.work-card a {
+	.work-item a {
+		display: inline-block;
 		color: var(--accent-works);
 		text-decoration: none;
-		font-size: 0.9rem;
+		font-size: 0.95rem;
 		font-weight: 700;
+		transition: transform 0.2s ease;
 	}
 
-	.work-card a:hover {
+	.work-item a:hover {
+		transform: translateX(4px);
 		text-decoration: underline;
 	}
 </style>

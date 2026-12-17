@@ -3,160 +3,194 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="About | だらぶっかのホームページ" theme="about">
-	<div class="profile-header">
+	<section class="about-hero">
 		<img src="/images/profile.jpg" alt="プロフィール写真" class="profile-img" />
 		<div>
+			<p class="eyebrow">PROFILE</p>
 			<h1>自己紹介</h1>
 			<p class="subtitle">だらぶっか / Student &amp; Creator</p>
 		</div>
-	</div>
+	</section>
 
 	<p class="bio">
 		理工系の大学で学びながら、Web開発や音楽・創作に取り組んでいます。頭の中にあるアイデアや音楽理論の構造を、ブラウザ上で触って体感できる形にするのが好きです。
 	</p>
 
-	<h2>関心・活動</h2>
-	<ul class="interest-list">
-		<li><strong>Web開発：</strong>HTML/CSS/JS、TypeScript、GLSLシェーダー、Rust/WebAssembly、Astro など</li>
-		<li><strong>音楽・ドラム：</strong>ドラム演奏、五度圏やコード進行・転調の分析</li>
-		<li><strong>その他：</strong>イラスト・グラフィック制作、文章執筆、映画鑑賞</li>
-	</ul>
+	<section class="about-section">
+		<h2>関心・活動</h2>
+		<ul class="interest-list">
+			<li><strong>Web開発：</strong>HTML/CSS/JS、TypeScript、GLSLシェーダー、Rust/WebAssembly、Astro など</li>
+			<li><strong>音楽・ドラム：</strong>ドラム演奏、五度圏やコード進行・転調の分析</li>
+			<li><strong>その他：</strong>イラスト・グラフィック制作、文章執筆、映画鑑賞</li>
+		</ul>
+	</section>
 
-	<h2>Links</h2>
-	<div class="social-links">
-		<a href="https://x.com/dara_dara_bouka" target="_blank" rel="noopener noreferrer">
-			<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-				<path
-					fill="currentColor"
-					d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
-				/>
-			</svg>
-			<span>X (@dara_dara_bouka)</span>
-		</a>
+	<section class="about-section">
+		<h2>Links</h2>
+		<div class="social-links">
+			<a href="https://x.com/dara_dara_bouka" target="_blank" rel="noopener noreferrer">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path
+						fill="currentColor"
+						d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+					/>
+				</svg>
+				<span>X (@dara_dara_bouka)</span>
+			</a>
 
-		<a href="https://github.com/dara-dara-bouka" target="_blank" rel="noopener noreferrer">
-			<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-				<path
-					fill="currentColor"
-					d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
-				/>
-			</svg>
-			<span>GitHub (dara-dara-bouka)</span>
-		</a>
+			<a href="https://github.com/dara-dara-bouka" target="_blank" rel="noopener noreferrer">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path
+						fill="currentColor"
+						d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"
+					/>
+				</svg>
+				<span>GitHub (dara-dara-bouka)</span>
+			</a>
 
-		<a
-			href="https://open.spotify.com/user/31s7hpj7z5bluullriwqeg4o6b44?si=9c68fa63a3f04fe0"
-			target="_blank"
-			rel="noopener noreferrer"
-		>
-			<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-				<path
-					fill="currentColor"
-					d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.586 14.424a.623.623 0 0 1-.857.208c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 1 1-.277-1.215c3.809-.87 7.076-.496 9.713 1.115a.623.623 0 0 1 .206.856Zm1.224-2.723a.78.78 0 0 1-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 1 1-.452-1.493c3.632-1.102 8.147-.568 11.234 1.328a.78.78 0 0 1 .255 1.074Zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.937.937 0 1 1-.543-1.794c3.532-1.072 9.404-.865 13.115 1.338a.936.936 0 0 1-.954 1.612Z"
-				/>
-			</svg>
-			<span>Spotify</span>
-		</a>
+			<a
+				href="https://open.spotify.com/user/31s7hpj7z5bluullriwqeg4o6b44?si=9c68fa63a3f04fe0"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path
+						fill="currentColor"
+						d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.586 14.424a.623.623 0 0 1-.857.208c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 1 1-.277-1.215c3.809-.87 7.076-.496 9.713 1.115a.623.623 0 0 1 .206.856Zm1.224-2.723a.78.78 0 0 1-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 1 1-.452-1.493c3.632-1.102 8.147-.568 11.234 1.328a.78.78 0 0 1 .255 1.074Zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.937.937 0 1 1-.543-1.794c3.532-1.072 9.404-.865 13.115 1.338a.936.936 0 0 1-.954 1.612Z"
+					/>
+				</svg>
+				<span>Spotify</span>
+			</a>
 
-		<a href="https://note.com/qua_lia" target="_blank" rel="noopener noreferrer">
-			<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-				<path
-					fill="currentColor"
-					d="M6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11A2.5 2.5 0 0 1 6.5 4Zm2.2 4.5v7h2.2v-3.7c0-.9.55-1.45 1.35-1.45.78 0 1.25.52 1.25 1.42v3.73h2.2v-4.2c0-1.95-1.12-3.1-2.75-3.1-.95 0-1.65.4-2.05 1.05V8.5H8.7Z"
-				/>
-			</svg>
-			<span>note (@qua_lia)</span>
-		</a>
-	</div>
+			<a href="https://note.com/qua_lia" target="_blank" rel="noopener noreferrer">
+				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+					<path
+						fill="currentColor"
+						d="M6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11A2.5 2.5 0 0 1 6.5 4Zm2.2 4.5v7h2.2v-3.7c0-.9.55-1.45 1.35-1.45.78 0 1.25.52 1.25 1.42v3.73h2.2v-4.2c0-1.95-1.12-3.1-2.75-3.1-.95 0-1.65.4-2.05 1.05V8.5H8.7Z"
+					/>
+				</svg>
+				<span>note (@qua_lia)</span>
+			</a>
+		</div>
+	</section>
 </Layout>
 
 <style>
-	.profile-header {
+	.about-hero {
 		display: flex;
 		align-items: center;
-		gap: 1.25rem;
-		margin-bottom: 1.25rem;
+		gap: 1.5rem;
+		padding: 1.5rem 0 2rem;
 	}
 
 	.profile-img {
-		width: 88px;
-		height: 88px;
+		width: 96px;
+		height: 96px;
 		border-radius: 50%;
 		object-fit: cover;
-		border: 2px solid var(--border-subtle);
+		border: 2px solid var(--accent-about);
 		flex-shrink: 0;
+	}
+
+	.eyebrow {
+		margin: 0 0 0.35rem;
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		color: var(--accent-about);
 	}
 
 	h1 {
 		margin: 0;
-		font-size: 1.6rem;
-		color: var(--text-main);
+		font-size: clamp(2.1rem, 6vw, 3.3rem);
+		line-height: 1.15;
+		color: var(--text-active);
 	}
 
 	.subtitle {
-		margin: 0.2rem 0 0;
-		font-size: 0.9rem;
+		margin: 0.35rem 0 0;
+		font-size: 0.95rem;
 		color: var(--accent-about);
 		font-weight: 700;
 	}
 
 	.bio {
 		margin: 0;
+		max-width: 38rem;
+		font-size: 1.02rem;
+		line-height: 1.95;
 		color: var(--text-main);
 	}
 
+	.about-section {
+		margin-top: 3.5rem;
+	}
+
 	h2 {
-		font-size: 1.15rem;
-		margin: 1.75rem 0 0.6rem;
-		padding-bottom: 0.3rem;
+		font-size: clamp(1.45rem, 3.8vw, 2rem);
+		margin: 0 0 1.1rem;
+		padding-bottom: 0.4rem;
 		border-bottom: 1px solid var(--border-subtle);
-		color: var(--text-main);
+		color: var(--text-active);
 	}
 
 	.interest-list {
 		padding-left: 1.25rem;
 		margin: 0;
 		color: var(--text-muted);
-	}
-
-	.interest-list li {
-		margin-bottom: 0.4rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
 	}
 
 	.interest-list strong {
-		color: var(--text-main);
+		color: var(--text-active);
 	}
 
 	.social-links {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-		margin-top: 0.8rem;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.9rem;
+		margin-top: 1.2rem;
 	}
 
 	.social-links a {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		padding: 0.5rem 1.1rem;
-		border: 1px solid var(--card-border);
-		border-radius: 999px;
-		background-color: var(--card-bg);
+		gap: 0.65rem;
+		padding: 0.25rem 0;
+		background: transparent;
+		border: none;
+		border-radius: 0;
 		color: var(--text-main);
 		text-decoration: none;
-		font-size: 0.9rem;
-		transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+		font-size: 1.08rem;
+		font-weight: 700;
+		transition: color 0.2s ease, transform 0.25s ease;
 	}
 
 	.social-links a:hover {
-		border-color: var(--accent-about);
 		color: var(--accent-about);
-		background-color: var(--card-hover-bg);
+		transform: translateX(6px);
 	}
 
 	.icon {
-		width: 1.1rem;
-		height: 1.1rem;
+		width: 1.2rem;
+		height: 1.2rem;
 		flex-shrink: 0;
+		color: var(--accent-about);
+	}
+
+	@media (max-width: 640px) {
+		.about-hero {
+			gap: 1.1rem;
+			padding-top: 0.8rem;
+		}
+
+		.profile-img {
+			width: 76px;
+			height: 76px;
+		}
 	}
 </style>

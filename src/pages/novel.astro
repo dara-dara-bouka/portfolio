@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="Novel | だらぶっかのホームページ" theme="novel">
-	<section class="coming-soon">
+	<section class="novel-open">
 		<p class="badge">COMING SOON</p>
 		<h1>Novel</h1>
 		<p class="desc">
@@ -14,44 +14,47 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <style>
-	.coming-soon {
-		padding: 1.5rem 0;
+	.novel-open {
+		padding: 3rem 0 4rem;
 	}
 
 	.badge {
 		display: inline-block;
-		margin: 0 0 0.6rem;
+		margin: 0 0 0.7rem;
 		font-size: 0.78rem;
 		font-weight: 700;
-		letter-spacing: 0.14em;
+		letter-spacing: 0.16em;
 		color: var(--accent-novel);
 	}
 
 	h1 {
-		margin: 0 0 0.75rem;
-		font-size: 2rem;
-		line-height: 1.25;
-		color: var(--text-main);
+		margin: 0 0 1rem;
+		font-size: clamp(2.4rem, 6.8vw, 4rem);
+		line-height: 1.12;
+		color: var(--text-active);
 	}
 
 	.desc {
-		margin: 0 0 1.5rem;
-		max-width: 520px;
+		margin: 0 0 2.2rem;
+		max-width: 34rem;
+		font-size: 1rem;
+		line-height: 1.9;
 		color: var(--text-muted);
 	}
 
 	.back-link {
 		display: inline-block;
-		color: var(--text-main);
+		color: var(--text-active);
 		text-decoration: none;
 		font-weight: 700;
 		border-bottom: 1px solid var(--border-subtle);
-		padding-bottom: 0.15rem;
-		transition: color 0.2s ease, border-color 0.2s ease;
+		padding-bottom: 0.2rem;
+		transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 	}
 
 	.back-link:hover {
 		color: var(--accent-novel);
 		border-color: var(--accent-novel);
+		transform: translateX(-4px);
 	}
 </style>
