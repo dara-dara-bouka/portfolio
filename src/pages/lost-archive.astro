@@ -21,6 +21,9 @@ const pieces: ArchivePiece[] = [
 	{ index: '10', title: 'Re:born', image: '/images/lost-archive/work-10.jpg' },
 	{ index: '11', title: '目醒めてくれない（shout out, scarlet）', image: '/images/lost-archive/work-11.jpg' },
 ];
+
+const mainPieces = pieces.slice(0, -1);
+const finalePiece = pieces[pieces.length - 1];
 ---
 
 <Layout title="Lost Archive | Darbouka" theme="archive">
@@ -30,9 +33,9 @@ const pieces: ArchivePiece[] = [
 		<p class="count">{pieces.length} Works</p>
 	</section>
 
-	<section class="masonry-gallery" aria-label="美術部作品アーカイブ">
-		{pieces.map((piece) => (
-			<article class="piece-card">
+	<section class="vertical-stream" aria-label="美術部作品アーカイブ">
+		{mainPieces.map((piece, idx) => (
+			<article class:list={['piece-card', idx % 2 === 0 ? 'shift-left' : 'shift-right']}>
 				<button
 					type="button"
 					class="piece-trigger"
@@ -41,25 +44,62 @@ const pieces: ArchivePiece[] = [
 					data-image={piece.image}
 					data-note={piece.note || ''}
 				>
-					<div class="frame">
-						<img
-							src={piece.image}
-							alt={piece.title}
-							loading="lazy"
-							onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-						/>
-						<div class="img-placeholder" style="display: none;">
-							<span>#{piece.index}</span>
-							<small>{piece.image}</small>
+					<div class="mat">
+						<div class="frame">
+							<img
+								src={piece.image}
+								alt={piece.title}
+								loading="lazy"
+								onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+							/>
+							<div class="img-placeholder" style="display: none;">
+								<span>#{piece.index}</span>
+								<small>{piece.image}</small>
+							</div>
 						</div>
 					</div>
-					<h2 class="piece-title">
+					<div class="caption">
 						<span class="piece-num">#{piece.index}</span>
-						<span>{piece.title}</span>
-					</h2>
+						<h2 class="piece-title">{piece.title}</h2>
+						<span class="open-hint">VIEW ↗</span>
+					</div>
 				</button>
 			</article>
 		))}
+
+		{finalePiece && (
+			<article class="piece-card is-finale">
+				<span class="finale-label">FINAL PIECE</span>
+				<button
+					type="button"
+					class="piece-trigger piece-trigger--finale"
+					data-index={finalePiece.index}
+					data-title={finalePiece.title}
+					data-image={finalePiece.image}
+					data-note={finalePiece.note || ''}
+				>
+					<div class="mat mat--finale">
+						<div class="frame frame--finale">
+							<img
+								src={finalePiece.image}
+								alt={finalePiece.title}
+								loading="lazy"
+								onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+							/>
+							<div class="img-placeholder" style="display: none;">
+								<span>#{finalePiece.index}</span>
+								<small>{finalePiece.image}</small>
+							</div>
+						</div>
+					</div>
+					<div class="caption caption--finale">
+						<span class="piece-num">#{finalePiece.index}</span>
+						<h2 class="piece-title">{finalePiece.title}</h2>
+						<span class="open-hint">VIEW ↗</span>
+					</div>
+				</button>
+			</article>
+		)}
 	</section>
 
 	<dialog id="lightbox" class="lightbox">
@@ -79,20 +119,22 @@ const pieces: ArchivePiece[] = [
 
 <style>
 	.archive-header {
-		margin-bottom: 2rem;
+		margin-bottom: 2.6rem;
+		padding-bottom: 1.4rem;
+		border-bottom: 1px solid var(--line);
 	}
 
 	.eyebrow {
-		margin: 0 0 0.3rem;
-		font-size: 0.76rem;
+		margin: 0 0 0.35rem;
+		font-size: 0.74rem;
 		font-weight: 700;
-		letter-spacing: 0.14em;
+		letter-spacing: 0.16em;
 		color: var(--accent);
 	}
 
 	h1 {
 		margin: 0 0 0.35rem;
-		font-size: clamp(2rem, 4.5vw, 2.8rem);
+		font-size: clamp(2rem, 4.5vw, 2.9rem);
 		line-height: 1.15;
 		color: var(--fg);
 	}
@@ -104,53 +146,115 @@ const pieces: ArchivePiece[] = [
 		color: var(--muted);
 	}
 
-	.masonry-gallery {
-		column-count: 2;
-		column-gap: 1.35rem;
+	.vertical-stream {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 2.4rem;
 	}
 
 	.piece-card {
-		break-inside: avoid;
-		margin: 0 0 1.35rem;
+		width: min(100%, 560px);
+	}
+
+	.piece-card.shift-left {
+		transform: translateX(-3%);
+	}
+
+	.piece-card.shift-right {
+		transform: translateX(3%);
+	}
+
+	.piece-card.is-finale {
+		width: min(100%, 860px);
+		margin-top: 1.8rem;
+		padding-top: 2.4rem;
+		border-top: 1px solid var(--line);
+		transform: none;
+	}
+
+	.finale-label {
+		display: block;
+		margin-bottom: 0.85rem;
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.18em;
+		color: var(--accent);
 	}
 
 	.piece-trigger {
 		appearance: none;
 		width: 100%;
 		text-align: left;
-		background-color: var(--surface);
-		backdrop-filter: blur(10px);
+		background: color-mix(in srgb, var(--surface) 82%, transparent);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
 		border: 1px solid var(--line);
-		border-radius: 14px;
-		padding: 0.85rem;
+		border-left: 3px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+		border-radius: 16px;
+		padding: 1rem;
 		color: var(--fg);
 		font-family: inherit;
 		cursor: pointer;
-		transition: transform 0.22s ease, border-color 0.22s ease;
+		box-shadow: 0 14px 36px color-mix(in srgb, var(--fg) 6%, transparent);
+		transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 	}
 
 	.piece-trigger:hover {
-		transform: translateY(-3px);
-		border-color: var(--accent);
+		transform: translateY(-4px);
+		border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+		border-left-color: var(--accent);
+		box-shadow: 0 22px 48px color-mix(in srgb, var(--accent) 16%, transparent);
+	}
+
+	.piece-trigger--finale {
+		padding: 1.35rem;
+	}
+
+	.mat {
+		padding: 0.65rem;
+		border-radius: 12px;
+		background: color-mix(in srgb, var(--bg) 70%, #ffffff 30%);
+		border: 1px solid color-mix(in srgb, var(--fg) 8%, transparent);
+		margin-bottom: 0.95rem;
+	}
+
+	:root[data-mode='dark'] .mat {
+		background: color-mix(in srgb, var(--bg) 82%, #ffffff 6%);
+	}
+
+	.mat--finale {
+		padding: 0.95rem;
 	}
 
 	.frame {
 		width: 100%;
-		border-radius: 9px;
+		border-radius: 8px;
 		overflow: hidden;
-		background: color-mix(in srgb, var(--fg) 6%, transparent);
-		margin-bottom: 0.75rem;
+		background: color-mix(in srgb, var(--fg) 5%, transparent);
 	}
 
 	.frame img {
 		width: 100%;
 		height: auto;
+		max-height: 520px;
+		object-fit: contain;
 		display: block;
+		margin: 0 auto;
+		transition: transform 0.35s ease;
+	}
+
+	.frame--finale img {
+		max-height: 72vh;
+	}
+
+	.piece-trigger:hover .frame img {
+		transform: scale(1.015);
 	}
 
 	.img-placeholder {
 		width: 100%;
-		min-height: 200px;
+		min-height: 220px;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
@@ -164,34 +268,55 @@ const pieces: ArchivePiece[] = [
 		opacity: 0.8;
 	}
 
-	.piece-title {
-		margin: 0;
-		font-size: 0.98rem;
-		line-height: 1.45;
-		display: flex;
+	.caption {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
 		align-items: baseline;
-		gap: 0.5rem;
-		color: var(--fg);
+		gap: 0.65rem;
+		padding: 0 0.2rem;
 	}
 
 	.piece-num {
-		font-size: 0.8rem;
+		font-size: 0.84rem;
 		font-weight: 700;
 		color: var(--accent);
-		flex-shrink: 0;
+	}
+
+	.piece-title {
+		margin: 0;
+		font-size: 1.04rem;
+		line-height: 1.45;
+		color: var(--fg);
+	}
+
+	.caption--finale .piece-title {
+		font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+	}
+
+	.open-hint {
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--muted);
+		transition: color 0.2s ease, transform 0.2s ease;
+	}
+
+	.piece-trigger:hover .open-hint {
+		color: var(--accent);
+		transform: translate(2px, -2px);
 	}
 
 	.lightbox {
 		border: 1px solid var(--line);
-		border-radius: 14px;
+		border-radius: 16px;
 		padding: 0;
-		max-width: min(820px, 92vw);
+		max-width: min(860px, 92vw);
 		background-color: var(--bg);
 		color: var(--fg);
 	}
 
 	.lightbox::backdrop {
-		background: rgba(0, 0, 0, 0.78);
+		background: rgba(0, 0, 0, 0.8);
 		backdrop-filter: blur(6px);
 	}
 
@@ -249,8 +374,9 @@ const pieces: ArchivePiece[] = [
 	}
 
 	@media (max-width: 680px) {
-		.masonry-gallery {
-			column-count: 1;
+		.piece-card.shift-left,
+		.piece-card.shift-right {
+			transform: none;
 		}
 	}
 </style>
