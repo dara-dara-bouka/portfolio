@@ -1,7 +1,7 @@
 ---
 interface Props {
 	title: string;
-	theme?: 'home' | 'about' | 'works' | 'lab' | 'archive';
+	theme?: 'home' | 'about' | 'works' | 'archive';
 	isArchive?: boolean;
 }
 
@@ -11,7 +11,6 @@ const navItems = [
 	{ label: 'Home', href: '/' },
 	{ label: 'About', href: '/about' },
 	{ label: 'Works', href: '/works' },
-	{ label: 'Lab', href: '/lab' },
 	{ label: 'Lost Archive', href: '/lost-archive' },
 ];
 ---
@@ -26,7 +25,7 @@ const navItems = [
 	<body class:list={{ 'archive-mode': isArchive }}>
 		{!isArchive && (
 			<header class="site-header">
-				<a class="brand" href="/">darabukka</a>
+				<a class="brand" href="/">Darbouka</a>
 				<nav aria-label="Primary">
 					{navItems.map((item) => (
 						<a href={item.href}>{item.label}</a>
