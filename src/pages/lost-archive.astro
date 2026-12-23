@@ -21,23 +21,18 @@ const pieces: ArchivePiece[] = [
 	{ index: '10', title: 'Re:born', image: '/images/lost-archive/work-10.jpg' },
 	{ index: '11', title: '目醒めてくれない（shout out, scarlet）', image: '/images/lost-archive/work-11.jpg' },
 ];
-
-const getAlignClass = (idx: number, total: number) => {
-	if (idx === total - 1) return 'is-center';
-	return idx % 2 === 0 ? 'is-left' : 'is-right';
-};
 ---
 
-<Layout title="Lost Archive | Darbouka" theme="archive" isArchive={true}>
+<Layout title="Lost Archive | Darbouka" theme="archive">
 	<section class="archive-header">
 		<p class="eyebrow">HIGH SCHOOL ART CLUB ARCHIVE</p>
 		<h1>Lost Archive</h1>
 		<p class="count">{pieces.length} Works</p>
 	</section>
 
-	<section class="vertical-gallery" aria-label="美術部作品アーカイブ">
-		{pieces.map((piece, idx) => (
-			<article class={`piece-card ${getAlignClass(idx, pieces.length)}`}>
+	<section class="masonry-gallery" aria-label="美術部作品アーカイブ">
+		{pieces.map((piece) => (
+			<article class="piece-card">
 				<button
 					type="button"
 					class="piece-trigger"
@@ -92,99 +87,75 @@ const getAlignClass = (idx: number, total: number) => {
 		font-size: 0.76rem;
 		font-weight: 700;
 		letter-spacing: 0.14em;
-		color: var(--accent-lost, var(--accent));
+		color: var(--accent);
 	}
 
 	h1 {
 		margin: 0 0 0.35rem;
-		font-size: 1.9rem;
-		line-height: 1.2;
-		color: var(--text-main, var(--fg));
+		font-size: clamp(2rem, 4.5vw, 2.8rem);
+		line-height: 1.15;
+		color: var(--fg);
 	}
 
 	.count {
 		margin: 0;
 		font-size: 0.85rem;
 		font-weight: 700;
-		color: var(--text-muted, var(--muted));
+		color: var(--muted);
 	}
 
-	.vertical-gallery {
-		display: flex;
-		flex-direction: column;
-		gap: 1.85rem;
+	.masonry-gallery {
+		column-count: 2;
+		column-gap: 1.35rem;
 	}
 
 	.piece-card {
-		width: min(74%, 460px);
-	}
-
-	.piece-card.is-left {
-		align-self: flex-start;
-	}
-
-	.piece-card.is-right {
-		align-self: flex-end;
-	}
-
-	.piece-card.is-center {
-		align-self: center;
-		width: min(84%, 520px);
-		margin-top: 0.5rem;
+		break-inside: avoid;
+		margin: 0 0 1.35rem;
 	}
 
 	.piece-trigger {
 		appearance: none;
 		width: 100%;
 		text-align: left;
-		background-color: var(--card-bg, var(--surface));
-		border: 1px solid var(--card-border, var(--line));
-		border-radius: 12px;
-		padding: 0.95rem;
-		color: var(--text-main, var(--fg));
+		background-color: var(--surface);
+		backdrop-filter: blur(10px);
+		border: 1px solid var(--line);
+		border-radius: 14px;
+		padding: 0.85rem;
+		color: var(--fg);
 		font-family: inherit;
 		cursor: pointer;
-		transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+		transition: transform 0.22s ease, border-color 0.22s ease;
 	}
 
 	.piece-trigger:hover {
-		transform: translateY(-2px);
-		border-color: var(--accent-lost, var(--accent));
-		background-color: var(--card-hover-bg, var(--surface));
+		transform: translateY(-3px);
+		border-color: var(--accent);
 	}
 
 	.frame {
 		width: 100%;
-		border-radius: 8px;
+		border-radius: 9px;
 		overflow: hidden;
-		background: rgba(128, 128, 128, 0.12);
-		margin-bottom: 0.8rem;
-		display: flex;
-		align-items: center;
-		justify-content: center;
+		background: color-mix(in srgb, var(--fg) 6%, transparent);
+		margin-bottom: 0.75rem;
 	}
 
 	.frame img {
 		width: 100%;
 		height: auto;
-		max-height: 540px;
-		object-fit: contain;
 		display: block;
-		transition: transform 0.35s ease;
-	}
-
-	.piece-trigger:hover .frame img {
-		transform: scale(1.015);
 	}
 
 	.img-placeholder {
 		width: 100%;
-		min-height: 220px;
+		min-height: 200px;
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
 		gap: 0.25rem;
-		color: var(--text-muted, var(--muted));
+		color: var(--muted);
 		font-weight: 700;
 	}
 
@@ -195,28 +166,28 @@ const getAlignClass = (idx: number, total: number) => {
 
 	.piece-title {
 		margin: 0;
-		font-size: 1.05rem;
+		font-size: 0.98rem;
 		line-height: 1.45;
 		display: flex;
 		align-items: baseline;
-		gap: 0.55rem;
-		color: var(--text-main, var(--fg));
+		gap: 0.5rem;
+		color: var(--fg);
 	}
 
 	.piece-num {
-		font-size: 0.82rem;
+		font-size: 0.8rem;
 		font-weight: 700;
-		color: var(--accent-lost, var(--accent));
+		color: var(--accent);
 		flex-shrink: 0;
 	}
 
 	.lightbox {
-		border: 1px solid var(--card-border, var(--line));
+		border: 1px solid var(--line);
 		border-radius: 14px;
 		padding: 0;
 		max-width: min(820px, 92vw);
-		background-color: var(--bg-fallback, var(--bg));
-		color: var(--text-main, var(--fg));
+		background-color: var(--bg);
+		color: var(--fg);
 	}
 
 	.lightbox::backdrop {
@@ -239,15 +210,15 @@ const getAlignClass = (idx: number, total: number) => {
 		font-size: 0.82rem;
 		font-weight: 700;
 		letter-spacing: 0.1em;
-		color: var(--accent-lost, var(--accent));
+		color: var(--accent);
 	}
 
 	.close-btn {
 		appearance: none;
 		background: transparent;
-		border: 1px solid var(--card-border, var(--line));
+		border: 1px solid var(--line);
 		border-radius: 999px;
-		color: var(--text-main, var(--fg));
+		color: var(--fg);
 		padding: 0.3rem 0.85rem;
 		font-family: inherit;
 		font-size: 0.82rem;
@@ -274,17 +245,12 @@ const getAlignClass = (idx: number, total: number) => {
 		margin: 0.55rem 0 0;
 		font-size: 0.92rem;
 		line-height: 1.75;
-		color: var(--text-muted, var(--muted));
+		color: var(--muted);
 	}
 
-	@media (max-width: 640px) {
-		.piece-card,
-		.piece-card.is-left,
-		.piece-card.is-right,
-		.piece-card.is-center {
-			width: 100%;
-			align-self: stretch;
-			margin-top: 0;
+	@media (max-width: 680px) {
+		.masonry-gallery {
+			column-count: 1;
 		}
 	}
 </style>
