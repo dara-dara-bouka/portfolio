@@ -1,257 +1,80 @@
 ---
-import AuroraBackground from '../components/AuroraBackground.astro';
-
 interface Props {
 	title: string;
-	description?: string;
-	ogImage?: string;
-	theme?: 'home' | 'about' | 'works' | 'lab' | 'novel' | 'lost-archive';
+	theme?: 'home' | 'about' | 'works' | 'lab' | 'archive';
+	isArchive?: boolean;
 }
 
-const {
-	title,
-	description = 'だらぶっかのポートフォリオ＆アーカイブサイト。Web開発、音楽理論の可視化、制作物や実験スペースなどをまとめています。',
-	ogImage = '/images/ogp.png',
-	theme = 'home',
-} = Astro.props;
+const { title, theme = 'home', isArchive = false } = Astro.props;
 
-const currentPath = Astro.url.pathname;
-const origin = Astro.site ? Astro.site.origin : Astro.url.origin;
-const canonicalUrl = new URL(currentPath, origin).toString();
-const ogImageUrl = new URL(ogImage, origin).toString();
+const navItems = [
+	{ label: 'Home', href: '/' },
+	{ label: 'About', href: '/about' },
+	{ label: 'Works', href: '/works' },
+	{ label: 'Lab', href: '/lab' },
+	{ label: 'Lost Archive', href: '/lost-archive' },
+];
 ---
 
 <!doctype html>
-<html lang="ja" data-mode="light">
+<html lang="ja" data-theme={theme}>
 	<head>
-		<meta charset="utf-8" />
+		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta name="description" content={description} />
-		<link rel="canonical" href={canonicalUrl} />
-		<link rel="icon" type="image/jpeg" href="/images/profile.jpg?v=2" />
-
-		<meta property="og:type" content="website" />
-		<meta property="og:site_name" content="だらぶっかのホームページ" />
-		<meta property="og:title" content={title} />
-		<meta property="og:description" content={description} />
-		<meta property="og:url" content={canonicalUrl} />
-		<meta property="og:image" content={ogImageUrl} />
-		<meta property="og:image:width" content="1200" />
-		<meta property="og:image:height" content="630" />
-
-		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content={title} />
-		<meta name="twitter:description" content={description} />
-		<meta name="twitter:image" content={ogImageUrl} />
-
 		<title>{title}</title>
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap"
-			rel="stylesheet"
-		/>
-		<script is:inline>
-			(() => {
-				try {
-					const saved = localStorage.getItem('siteColorMode');
-					const mode = saved === 'dark' ? 'dark' : 'light';
-					document.documentElement.setAttribute('data-mode', mode);
-				} catch {
-					document.documentElement.setAttribute('data-mode', 'light');
-				}
-			})();
-		</script>
 	</head>
-	<body>
-		<AuroraBackground theme={theme} />
-
-		<div class="container">
+	<body class:list={{ 'archive-mode': isArchive }}>
+		{!isArchive && (
 			<header class="site-header">
-				<nav>
-					<a href="/" class={currentPath === '/' ? 'active' : ''}>Home</a>
-					<a href="/about" class={currentPath.startsWith('/about') ? 'active' : ''}>About</a>
-					<a href="/works" class={currentPath.startsWith('/works') ? 'active' : ''}>Works</a>
-					<a href="/lab" class={currentPath.startsWith('/lab') ? 'active' : ''}>Lab</a>
-					<a href="/novel" class={currentPath.startsWith('/novel') ? 'active' : ''}>Novel</a>
-					<a href="/lost-archive" class={currentPath.startsWith('/lost-archive') ? 'active' : ''}>Lost Archive</a>
+				<a class="brand" href="/">darabukka</a>
+				<nav aria-label="Primary">
+					{navItems.map((item) => (
+						<a href={item.href}>{item.label}</a>
+					))}
 				</nav>
-
-				<button
-					type="button"
-					id="mode-toggle"
-					class="mode-switch"
-					aria-label="表示モードを切り替え"
-				>
-					<span class="mode-icon" aria-hidden="true">◐</span>
-					<span id="mode-label">Light</span>
+				<button type="button" class="theme-toggle" id="theme-toggle">
+					Theme
 				</button>
 			</header>
+		)}
 
-			<main id="page-panel" class="panel-entering">
-				<slot />
-			</main>
+		<main class:list={{ 'site-main': !isArchive }}>
+			<slot />
+		</main>
 
-			<footer>© 2026 だらぶっか</footer>
-		</div>
-
-		<script>
+		<script is:inline>
 			const root = document.documentElement;
-			const toggleBtn = document.getElementById('mode-toggle');
-			const modeLabel = document.getElementById('mode-label');
+			const saved = localStorage.getItem('color-mode');
+			if (saved === 'dark' || saved === 'light') {
+				root.dataset.mode = saved;
+			} else {
+				root.dataset.mode = 'light';
+			}
 
-			const getCurrentMode = (): 'dark' | 'light' => {
-				return root.getAttribute('data-mode') === 'dark' ? 'dark' : 'light';
-			};
-
-			const syncModeUI = (mode: 'dark' | 'light') => {
-				root.setAttribute('data-mode', mode);
-				if (modeLabel) {
-					modeLabel.textContent = mode === 'dark' ? 'Dark' : 'Light';
-				}
-				window.dispatchEvent(new CustomEvent('aurora-mode-change', { detail: { mode } }));
-			};
-
-			syncModeUI(getCurrentMode());
-
-			toggleBtn?.addEventListener('click', () => {
-				const next: 'dark' | 'light' = getCurrentMode() === 'dark' ? 'light' : 'dark';
-				try {
-					localStorage.setItem('siteColorMode', next);
-				} catch {
-					// 無視
-				}
-				syncModeUI(next);
-			});
-
-			const panel = document.getElementById('page-panel') as HTMLElement | null;
-			let isNavigating = false;
-			let navTimer = 0;
-
-			const playEnterFade = () => {
-				if (!panel) return;
-				isNavigating = false;
-				window.clearTimeout(navTimer);
-				panel.classList.remove('panel-leaving');
-				panel.classList.add('panel-entering');
-
-				requestAnimationFrame(() => {
-					requestAnimationFrame(() => {
-						panel.classList.remove('panel-entering');
-					});
-				});
-			};
-
-			playEnterFade();
-
-			window.addEventListener('pageshow', () => {
-				try {
-					const saved = localStorage.getItem('siteColorMode');
-					syncModeUI(saved === 'dark' ? 'dark' : 'light');
-				} catch {
-					syncModeUI('light');
-				}
-				playEnterFade();
-				window.dispatchEvent(new CustomEvent('aurora-page-shown'));
-			});
-
-			const navigateWithFade = (targetUrl: string) => {
-				if (!panel) {
-					window.location.href = targetUrl;
-					return;
-				}
-				if (isNavigating) return;
-				isNavigating = true;
-
-				window.dispatchEvent(new CustomEvent('aurora-before-navigate'));
-				panel.classList.remove('panel-entering');
-				panel.classList.add('panel-leaving');
-
-				let done = false;
-				const go = () => {
-					if (done) return;
-					done = true;
-					window.clearTimeout(navTimer);
-					window.location.href = targetUrl;
-				};
-
-				const onTransitionEnd = (ev: TransitionEvent) => {
-					if (ev.target === panel && ev.propertyName === 'opacity') {
-						panel.removeEventListener('transitionend', onTransitionEnd);
-						go();
-					}
-				};
-
-				panel.addEventListener('transitionend', onTransitionEnd);
-				navTimer = window.setTimeout(go, 320);
-			};
-
-			document.addEventListener('click', (e) => {
-				const target = e.target as HTMLElement | null;
-				const anchor = target?.closest('a[href^="/"]') as HTMLAnchorElement | null;
-				if (!anchor) return;
-
-				const href = anchor.getAttribute('href');
-				if (
-					!href ||
-					anchor.target === '_blank' ||
-					anchor.hasAttribute('download') ||
-					e.metaKey ||
-					e.ctrlKey ||
-					e.shiftKey ||
-					e.altKey ||
-					e.button !== 0
-				) {
-					return;
-				}
-
-				const targetUrl = new URL(href, window.location.origin);
-				if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) {
-					return;
-				}
-
-				e.preventDefault();
-				navigateWithFade(targetUrl.toString());
+			document.getElementById('theme-toggle')?.addEventListener('click', () => {
+				const next = root.dataset.mode === 'dark' ? 'light' : 'dark';
+				root.dataset.mode = next;
+				localStorage.setItem('color-mode', next);
 			});
 		</script>
 	</body>
 </html>
 
 <style>
-	:root[data-mode='light'] {
-		--bg-fallback: #f3f6fb;
-		--text-main: #0b101b;
-		--text-muted: rgba(11, 16, 27, 0.74);
-		--text-active: #02040a;
-		--text-shadow: 0 1px 12px rgba(255, 255, 255, 0.85);
-		--accent: #0284c7;
-		--accent-about: #059669;
-		--accent-works: #7c3aed;
-		--accent-lab: #0891b2;
-		--accent-novel: #e11d48;
-		--accent-lost: #b45309;
-		--border-subtle: rgba(11, 16, 27, 0.18);
-		--card-bg: rgba(255, 255, 255, 0.72);
-		--card-hover-bg: rgba(255, 255, 255, 0.92);
-		--card-border: rgba(11, 16, 27, 0.16);
+	:root {
+		--bg: #f7f7f5;
+		--fg: #141413;
+		--muted: #62625d;
+		--line: color-mix(in srgb, var(--fg) 14%, transparent);
+		--accent: #2f5d50;
 	}
 
 	:root[data-mode='dark'] {
-		--bg-fallback: #05070d;
-		--text-main: #f8fafc;
-		--text-muted: rgba(248, 250, 252, 0.76);
-		--text-active: #ffffff;
-		--text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+		--bg: #0e0f12;
+		--fg: #f1f1ef;
+		--muted: #9a9ca3;
+		--line: color-mix(in srgb, var(--fg) 16%, transparent);
 		--accent: #7dd3fc;
-		--accent-about: #6ee7b7;
-		--accent-works: #ddd6fe;
-		--accent-lab: #67e8f9;
-		--accent-novel: #fda4af;
-		--accent-lost: #fde047;
-		--border-subtle: rgba(255, 255, 255, 0.22);
-		--card-bg: rgba(8, 12, 22, 0.62);
-		--card-hover-bg: rgba(15, 23, 42, 0.82);
-		--card-border: rgba(255, 255, 255, 0.2);
 	}
 
 	* {
@@ -260,139 +83,60 @@ const ogImageUrl = new URL(ogImage, origin).toString();
 
 	body {
 		margin: 0;
-		padding: 2.2rem 1.4rem;
-		font-family: "Zen Kaku Gothic New", sans-serif;
-		line-height: 1.85;
-		color: var(--text-main);
-		text-shadow: var(--text-shadow);
-		background-color: var(--bg-fallback);
-		transition: color 0.35s ease, background-color 0.35s ease;
-	}
-
-	.container {
-		max-width: 780px;
-		margin: 0 auto;
+		background: var(--bg);
+		color: var(--fg);
+		font-family: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+		transition: background-color 0.25s ease, color 0.25s ease;
 	}
 
 	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 20;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		padding-bottom: 1rem;
-		border-bottom: 1px solid var(--border-subtle);
-		transition: border-color 0.35s ease;
+		gap: 1.5rem;
+		padding: 1.1rem clamp(1.25rem, 4vw, 3rem);
+		backdrop-filter: blur(10px);
+		border-bottom: 1px solid var(--line);
+	}
+
+	.brand {
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-decoration: none;
+		color: var(--fg);
 	}
 
 	nav {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 1.2rem;
+		gap: 1.25rem;
 	}
 
 	nav a {
-		color: var(--text-muted);
+		font-size: 0.9rem;
+		color: var(--muted);
 		text-decoration: none;
-		font-weight: 700;
-		transition: color 0.25s ease;
 	}
 
-	nav a:hover,
-	nav a.active {
-		color: var(--text-active);
+	nav a:hover {
+		color: var(--fg);
 	}
 
-	.mode-switch {
-		appearance: none;
-		-webkit-appearance: none;
+	.theme-toggle {
+		border: 1px solid var(--line);
 		background: transparent;
-		border: none;
-		padding: 0.2rem 0.25rem;
-		color: var(--text-muted);
-		text-shadow: inherit;
-		font-family: inherit;
-		font-size: 0.85rem;
-		font-weight: 700;
-		display: inline-flex;
-		align-items: center;
-		gap: 0.35rem;
+		color: var(--fg);
+		padding: 0.35rem 0.75rem;
+		font-size: 0.8rem;
 		cursor: pointer;
-		transition: color 0.25s ease, transform 0.25s ease;
 	}
 
-	.mode-switch:hover {
-		color: var(--text-active);
-	}
-
-	.mode-switch:hover .mode-icon {
-		transform: rotate(25deg);
-	}
-
-	.mode-icon {
-		font-size: 1rem;
-		line-height: 1;
-		transition: transform 0.35s ease;
-	}
-
-	main {
-		background: transparent;
-		border: none;
-		border-radius: 0;
-		padding: 2.2rem 0.2rem 0.5rem;
-		margin-top: 0;
-		opacity: 1;
-		transform: translateY(0);
-		transition: opacity 0.42s ease, transform 0.42s ease;
-	}
-
-	main.panel-entering {
-		opacity: 0;
-		transform: translateY(10px);
-		transition: none;
-	}
-
-	main.panel-leaving {
-		opacity: 0;
-		transform: translateY(-8px);
-		transition: opacity 0.28s ease, transform 0.28s ease;
-	}
-
-	footer {
-		margin-top: 3rem;
-		padding-top: 1rem;
-		border-top: 1px solid var(--border-subtle);
-		font-size: 0.85rem;
-		color: var(--text-muted);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		main,
-		main.panel-entering,
-		main.panel-leaving,
-		body,
-		.mode-switch,
-		.mode-icon {
-			opacity: 1;
-			transform: none;
-			transition: none;
-		}
-	}
-
-	@media (max-width: 640px) {
-		body {
-			padding: 1.4rem 1rem;
-		}
-
-		.site-header {
-			flex-wrap: wrap;
-		}
-
-		nav {
-			gap: 0.85rem 1.05rem;
-		}
-
-		main {
-			padding-top: 1.6rem;
-		}
+	.site-main {
+		width: min(1040px, 100%);
+		margin: 0 auto;
+		padding: clamp(3rem, 8vw, 6rem) clamp(1.25rem, 4vw, 3rem) 5rem;
 	}
 </style>
